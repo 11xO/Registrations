@@ -208,7 +208,6 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 .customer-reward-date{font-size:10px;color:#94a3b8;margin-top:3px}
 .customer-reward-cost{background:rgba(245,158,11,.2);color:#fbbf24;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:900;white-space:nowrap}
 .customer-actions-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;border-top:1px solid var(--glass-border);padding-top:14px;margin-top:14px}
-/* Social Settings */
 .social-preview-box{display:flex;gap:10px;padding:14px;background:rgba(10,15,28,.5);border:1px solid var(--glass-border);border-radius:14px;margin-top:12px;flex-wrap:wrap}
 .social-preview-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:900;font-size:12.5px;color:#fff;text-decoration:none;flex:1;min-width:130px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .social-preview-btn.whatsapp{background:linear-gradient(135deg,#25D366,#128C7E)}
@@ -267,6 +266,10 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <div class="nav-item" data-page="areas" onclick="switchPage('areas')">
             <i class="fas fa-map-marked-alt"></i><span>المناطق</span>
         </div>
+        <div class="nav-section-title">📥 صفحة التحميل</div>
+        <div class="nav-item" data-page="download" onclick="switchPage('download')">
+            <i class="fas fa-cloud-download-alt"></i><span>صفحة تحميل التطبيق</span>
+        </div>
         <div class="nav-section-title">⚙️ الإعدادات</div>
         <div class="nav-item" data-page="settings" onclick="switchPage('settings')">
             <i class="fas fa-cog"></i><span>الإعدادات</span>
@@ -274,6 +277,9 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <div class="nav-section-title">🔗 روابط سريعة</div>
         <a href="https://11xo.github.io/Meshwark/" target="_blank" class="nav-item" style="text-decoration:none;background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(6,182,212,.1));border:1px solid rgba(16,185,129,.3);color:#34d399">
             <i class="fas fa-mobile-alt"></i><span>📱 تطبيق العميل</span>
+        </a>
+        <a href="https://11xo.github.io/Meshwark/download/" target="_blank" class="nav-item" style="text-decoration:none;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(6,182,212,.1));border:1px solid rgba(139,92,246,.3);color:#a78bfa">
+            <i class="fas fa-download"></i><span>📥 صفحة التحميل</span>
         </a>
     </nav>
 </aside>
@@ -292,9 +298,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
             <i class="fas fa-circle" style="font-size:8px"></i> جاري الاتصال...
         </span>
     </div>
-</div>
-
-<div class="page active" id="page-registrations">
+</div><div class="page active" id="page-registrations">
     <div class="stats-grid">
         <div class="stat-card pending"><div class="stat-icon"><i class="fas fa-hourglass-half"></i></div><div class="stat-value" id="statPending">0</div><div class="stat-label">في انتظار المراجعة</div></div>
         <div class="stat-card approved"><div class="stat-icon"><i class="fas fa-user-check"></i></div><div class="stat-value" id="statApproved">0</div><div class="stat-label">موافق عليهم</div></div>
@@ -393,6 +397,91 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
     </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- صفحة تحميل التطبيق (جديدة) -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-download">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-link"></i> روابط التحميل</div>
+        <div class="card-subtitle">تحكم كامل في روابط صفحة تحميل التطبيق</div>
+
+        <label class="field-label">🤖 رابط APK للأندرويد</label>
+        <input type="text" id="dlApkUrl" placeholder="meshwark.apk أو https://...">
+
+        <label class="field-label">🍎 رابط App Store للأيفون</label>
+        <input type="url" id="dlAppStoreUrl" placeholder="https://apps.apple.com/... (اتركه فاضي لو لسه مش متاح)">
+
+        <label class="field-label">🌐 رابط تطبيق الويب (PWA)</label>
+        <input type="url" id="dlPwaUrl" placeholder="https://11xo.github.io/Meshwark/">
+
+        <label class="field-label">📘 رابط صفحة الفيسبوك (خاص بصفحة التحميل)</label>
+        <input type="url" id="dlFacebookUrl" placeholder="https://facebook.com/yourpage">
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;display:flex;align-items:center;gap:6px">
+            <i class="fas fa-info-circle" style="color:#22d3ee"></i>
+            لو سيبته فاضي، هياخد رابط فيسبوك من إعدادات السوشيال
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-eye"></i> إظهار / إخفاء الأزرار</div>
+        <div class="card-subtitle">تحكم في الأزرار اللي هتظهر في صفحة التحميل</div>
+
+        <div class="toggle-row">
+            <div class="toggle-label"><div>زر تحميل الأندرويد</div><small>APK</small></div>
+            <label class="switch"><input type="checkbox" id="dlShowAndroid"><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+            <div class="toggle-label"><div>زر تحميل الأيفون</div><small>App Store</small></div>
+            <label class="switch"><input type="checkbox" id="dlShowIOS"><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+            <div class="toggle-label"><div>زر فتح التطبيق</div><small>فتح PWA مباشرة</small></div>
+            <label class="switch"><input type="checkbox" id="dlShowOpenApp"><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+            <div class="toggle-label"><div>زر الواتساب</div><small>للدعم والاستفسار</small></div>
+            <label class="switch"><input type="checkbox" id="dlShowWhatsapp"><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+            <div class="toggle-label"><div>زر الفيسبوك</div><small>متابعة الصفحة</small></div>
+            <label class="switch"><input type="checkbox" id="dlShowFacebook"><span class="slider-sw"></span></label>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-external-link-alt"></i> معاينة الصفحة</div>
+        <div class="card-subtitle">اضغط لفتح صفحة التحميل في تاب جديد</div>
+        <a href="https://11xo.github.io/Meshwark/download/" target="_blank" class="app-link-btn" style="width:100%;justify-content:center;padding:14px;font-size:14px">
+            <i class="fas fa-download"></i> فتح صفحة التحميل
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-chart-bar"></i> إحصائيات صفحة التحميل</div>
+        <div class="stats-grid" style="margin:0">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(16,185,129,.2);color:#34d399"><i class="fas fa-download"></i></div>
+                <div class="stat-value" id="dlStatsDownloads">0</div>
+                <div class="stat-label">تحميل</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(139,92,246,.2);color:#a78bfa"><i class="fas fa-users"></i></div>
+                <div class="stat-value" id="dlStatsCustomers">0</div>
+                <div class="stat-label">عميل</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(6,182,212,.2);color:#22d3ee"><i class="fas fa-shopping-bag"></i></div>
+                <div class="stat-value" id="dlStatsOrders">0</div>
+                <div class="stat-label">طلب</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" style="padding:16px;font-size:15px" onclick="saveDownloadPageSettings()">
+        <i class="fas fa-save"></i> 💾 حفظ إعدادات صفحة التحميل
+    </button>
+</div>
+
 <div class="page" id="page-settings">
     <div class="card">
         <div class="card-title"><i class="fas fa-robot"></i> الموافقة التلقائية</div>
@@ -409,12 +498,10 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         </div>
     </div>
 
-    <!-- ✅ قسم السوشيال ميديا -->
     <div class="card">
         <div class="card-title"><i class="fas fa-share-alt"></i> روابط التواصل الاجتماعي</div>
-        <div class="card-subtitle">تحكم كامل في إظهار/إخفاء أزرار الواتساب والفيسبوك في تطبيق العميل</div>
+        <div class="card-subtitle">تحكم كامل في إظهار/إخفاء أزرار الواتساب والفيسبوك في تطبيق العميل وصفحة التحميل</div>
 
-        <!-- واتساب -->
         <div class="toggle-row">
             <div class="toggle-label">
                 <div style="display:flex;align-items:center;gap:8px"><i class="fab fa-whatsapp" style="color:#25D366;font-size:16px"></i> زر الواتساب</div>
@@ -429,7 +516,6 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
             لو فاضي هياخد رقم الدعم الفني الحالي: <b id="currentSupportDisplay" style="color:#34d399;direction:ltr">-</b>
         </div>
 
-        <!-- فيسبوك -->
         <div class="toggle-row" style="margin-top:14px">
             <div class="toggle-label">
                 <div style="display:flex;align-items:center;gap:8px"><i class="fab fa-facebook-f" style="color:#1877F2;font-size:16px"></i> زر الفيسبوك</div>
@@ -440,7 +526,6 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <label class="field-label">🔗 رابط صفحة الفيسبوك</label>
         <input type="url" id="socialFacebookUrl" placeholder="https://facebook.com/yourpage" oninput="previewSocialChange()">
 
-        <!-- المعاينة -->
         <label class="field-label" style="margin-top:16px">👁️ معاينة مباشرة</label>
         <div class="social-preview-box" id="socialPreviewBox">
             <span style="font-size:11px;color:var(--text-muted)">—</span>
@@ -478,9 +563,10 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <div class="card-title"><i class="fas fa-info-circle"></i> معلومات</div>
         <div style="font-size:12.5px;color:#cbd5e1;line-height:2">
             <div>📱 <b>التطبيق:</b> مشوارك أدمن</div>
-            <div>🔢 <b>الإصدار:</b> 4.2 (مشروعين موحدين + سوشيال)</div>
+            <div>🔢 <b>الإصدار:</b> 5.0 (مشروعين موحدين + سوشيال + صفحة تحميل)</div>
             <div>💾 <b>قاعدة البيانات:</b> Firebase (family + meshwark)</div>
             <div>🔗 <b>تطبيق الزبون:</b> <a href="https://11xo.github.io/Meshwark/" target="_blank" style="color:#22d3ee;font-weight:900">https://11xo.github.io/Meshwark/</a></div>
+            <div>📥 <b>صفحة التحميل:</b> <a href="https://11xo.github.io/Meshwark/download/" target="_blank" style="color:#a78bfa;font-weight:900">https://11xo.github.io/Meshwark/download/</a></div>
         </div>
     </div>
 </div>
@@ -671,9 +757,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
     </div>
 </div>
 
-<div class="toast" id="toast"><i class="fas fa-info-circle"></i><span id="toastMessage">رسالة</span></div>
-
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<div class="toast" id="toast"><i class="fas fa-info-circle"></i><span id="toastMessage">رسالة</span></div><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig = {
@@ -723,6 +807,10 @@ let areaSelectTargetId = null;
 let socialAdminListener = null;
 let supportDisplayListener = null;
 let currentSocialCache = { whatsappEnabled:true, whatsappNumber:'', facebookEnabled:true, facebookUrl:'' };
+
+// Download page settings
+let downloadPageListener = null;
+let downloadStatsListener = null;
 
 function $id(id){ return document.getElementById(id); }
 
@@ -954,7 +1042,6 @@ function testSound(){ lastSoundTime = 0; playNotificationSound(); showToast('�
 // Social Settings
 // ═══════════════════════════════════════════════════════════════
 function loadSocialAdminSettings(){
-    // support whatsapp display
     if(supportDisplayListener){ db.ref('settings/support/whatsapp').off('value', supportDisplayListener); }
     supportDisplayListener = db.ref('settings/support/whatsapp').on('value', s=>{
         const num = s.val() || '01115699940';
@@ -1016,7 +1103,6 @@ function renderSocialPreview(){
     let html = '';
 
     if(currentSocialCache.whatsappEnabled && finalWhatsappNum){
-        const waNum = normalizePhone(finalWhatsappNum);
         html += `<div class="social-preview-btn whatsapp"><i class="fab fa-whatsapp"></i> واتساب</div>`;
     } else if(currentSocialCache.whatsappEnabled){
         html += `<div class="social-preview-btn whatsapp hidden-preview"><i class="fab fa-whatsapp"></i> واتساب (محتاج رقم)</div>`;
@@ -1064,6 +1150,75 @@ function saveSocialSettings(){
     });
 }
 
+// ═══════════════════════════════════════════════════════════════
+// Download Page Settings (جديد)
+// ═══════════════════════════════════════════════════════════════
+function loadDownloadPageSettings(){
+    if(downloadPageListener){ db.ref('settings/download_page').off('value', downloadPageListener); }
+    downloadPageListener = db.ref('settings/download_page').on('value', snap => {
+        const v = snap.val() || {};
+        const setVal = (id, val) => { const el = $id(id); if(el) el.value = val || ''; };
+        const setChk = (id, val) => { const el = $id(id); if(el) el.checked = val !== false; };
+
+        setVal('dlApkUrl', v.apkUrl || 'meshwark.apk');
+        setVal('dlAppStoreUrl', v.appStoreUrl || '');
+        setVal('dlPwaUrl', v.pwaUrl || 'https://11xo.github.io/Meshwark/');
+        setVal('dlFacebookUrl', v.facebookUrl || '');
+
+        setChk('dlShowAndroid', v.showAndroid);
+        setChk('dlShowIOS', v.showIOS);
+        setChk('dlShowOpenApp', v.showOpenApp);
+        setChk('dlShowWhatsapp', v.showWhatsapp);
+        setChk('dlShowFacebook', v.showFacebook);
+    });
+
+    if(downloadStatsListener){ db.ref('settings/download_page/stats').off('value', downloadStatsListener); }
+    downloadStatsListener = db.ref('settings/download_page/stats').on('value', snap => {
+        const v = snap.val() || {};
+        if($id('dlStatsDownloads')) $id('dlStatsDownloads').innerText = Number(v.downloads) || 0;
+        if($id('dlStatsCustomers')) $id('dlStatsCustomers').innerText = Number(v.customers) || 0;
+        if($id('dlStatsOrders')) $id('dlStatsOrders').innerText = Number(v.orders) || 0;
+    });
+}
+
+function saveDownloadPageSettings(){
+    const payload = {
+        apkUrl: ($id('dlApkUrl')?.value || '').trim(),
+        appStoreUrl: ($id('dlAppStoreUrl')?.value || '').trim(),
+        pwaUrl: ($id('dlPwaUrl')?.value || '').trim(),
+        facebookUrl: ($id('dlFacebookUrl')?.value || '').trim(),
+        showAndroid: $id('dlShowAndroid')?.checked ?? true,
+        showIOS: $id('dlShowIOS')?.checked ?? true,
+        showOpenApp: $id('dlShowOpenApp')?.checked ?? true,
+        showWhatsapp: $id('dlShowWhatsapp')?.checked ?? true,
+        showFacebook: $id('dlShowFacebook')?.checked ?? true,
+        updatedAt: Date.now()
+    };
+
+    if(payload.appStoreUrl && !/^https?:\/\//i.test(payload.appStoreUrl)){
+        showToast('❌ رابط App Store لازم يبدأ بـ https://', 'error');
+        return;
+    }
+    if(payload.pwaUrl && !/^https?:\/\//i.test(payload.pwaUrl)){
+        showToast('❌ رابط PWA لازم يبدأ بـ https://', 'error');
+        return;
+    }
+    if(payload.facebookUrl && !/^https?:\/\//i.test(payload.facebookUrl)){
+        showToast('❌ رابط الفيسبوك لازم يبدأ بـ https://', 'error');
+        return;
+    }
+
+    db.ref('settings/download_page').update(payload).then(()=>{
+        showToast('✅ تم حفظ إعدادات صفحة التحميل', 'success');
+    }).catch(err=>{
+        console.error(err);
+        showToast('❌ فشل الحفظ', 'error');
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Init
+// ═══════════════════════════════════════════════════════════════
 function initApp(){
     loadAreas();
     loadRegistrations();
@@ -1071,6 +1226,7 @@ function initApp(){
     loadBlacklist();
     loadAutoApprovalSettings();
     loadSocialAdminSettings();
+    loadDownloadPageSettings();
     startAutoApprovalLoop();
     startTimerRefreshLoop();
 }
@@ -2105,6 +2261,7 @@ const pageTitles = {
     blacklist:     { icon:'fa-user-slash', title:'قائمة الحظر' },
     stats:         { icon:'fa-chart-pie', title:'الإحصائيات' },
     areas:         { icon:'fa-map-marked-alt', title:'المناطق' },
+    download:      { icon:'fa-cloud-download-alt', title:'صفحة تحميل التطبيق' },
     settings:      { icon:'fa-cog', title:'الإعدادات' }
 };
 
@@ -2126,6 +2283,7 @@ function switchPage(page){
     if(page === 'blacklist'){ renderBlacklist(); }
     if(page === 'stats'){ renderStats(); }
     if(page === 'areas'){ renderAreasPage(); }
+    if(page === 'download'){ loadDownloadPageSettings(); }
     if(page === 'settings'){ loadAutoApprovalSettings(); loadSocialAdminSettings(); }
     window.scrollTo({ top:0, behavior:'smooth' });
 }
