@@ -268,7 +268,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         </div>
         <div class="nav-section-title">📥 صفحة التحميل</div>
         <div class="nav-item" data-page="download" onclick="switchPage('download')">
-            <i class="fas fa-cloud-download-alt"></i><span>صفحة تحميل التطبيق</span>
+            <i class="fas fa-cloud-download-alt"></i><span>إعدادات التحميل</span>
         </div>
         <div class="nav-section-title">⚙️ الإعدادات</div>
         <div class="nav-item" data-page="settings" onclick="switchPage('settings')">
@@ -398,40 +398,19 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 </div>
 
 <!-- ═══════════════════════════════════════════════════════ -->
-<!-- صفحة تحميل التطبيق (جديدة) -->
+<!-- صفحة إعدادات التحميل (بدون روابط) -->
 <!-- ═══════════════════════════════════════════════════════ -->
 <div class="page" id="page-download">
-    <div class="card">
-        <div class="card-title"><i class="fas fa-link"></i> روابط التحميل</div>
-        <div class="card-subtitle">تحكم كامل في روابط صفحة تحميل التطبيق</div>
-
-        <label class="field-label">🤖 رابط APK للأندرويد</label>
-        <input type="text" id="dlApkUrl" placeholder="meshwark.apk أو https://...">
-
-        <label class="field-label">🍎 رابط App Store للأيفون</label>
-        <input type="url" id="dlAppStoreUrl" placeholder="https://apps.apple.com/... (اتركه فاضي لو لسه مش متاح)">
-
-        <label class="field-label">🌐 رابط تطبيق الويب (PWA)</label>
-        <input type="url" id="dlPwaUrl" placeholder="https://11xo.github.io/Meshwark/">
-
-        <label class="field-label">📘 رابط صفحة الفيسبوك (خاص بصفحة التحميل)</label>
-        <input type="url" id="dlFacebookUrl" placeholder="https://facebook.com/yourpage">
-        <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;display:flex;align-items:center;gap:6px">
-            <i class="fas fa-info-circle" style="color:#22d3ee"></i>
-            لو سيبته فاضي، هياخد رابط فيسبوك من إعدادات السوشيال
-        </div>
-    </div>
-
     <div class="card">
         <div class="card-title"><i class="fas fa-eye"></i> إظهار / إخفاء الأزرار</div>
         <div class="card-subtitle">تحكم في الأزرار اللي هتظهر في صفحة التحميل</div>
 
         <div class="toggle-row">
-            <div class="toggle-label"><div>زر تحميل الأندرويد</div><small>APK</small></div>
+            <div class="toggle-label"><div>زر تحميل الأندرويد</div><small>يقرأ ملف الـ ZIP مباشرة</small></div>
             <label class="switch"><input type="checkbox" id="dlShowAndroid"><span class="slider-sw"></span></label>
         </div>
         <div class="toggle-row">
-            <div class="toggle-label"><div>زر تحميل الأيفون</div><small>App Store</small></div>
+            <div class="toggle-label"><div>زر تحميل الأيفون</div><small>يظهر رسالة "قريباً"</small></div>
             <label class="switch"><input type="checkbox" id="dlShowIOS"><span class="slider-sw"></span></label>
         </div>
         <div class="toggle-row">
@@ -534,14 +513,6 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <button class="btn btn-primary" style="margin-top:14px" onclick="saveSocialSettings()">
             <i class="fas fa-save"></i> حفظ إعدادات السوشيال
         </button>
-
-        <div style="margin-top:14px;padding:12px;background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.25);border-radius:12px;font-size:11.5px;color:#67e8f9;line-height:1.7">
-            <i class="fas fa-eye"></i>
-            <b>كيف يظهر في التطبيق:</b>
-            <div style="margin-top:6px">• الواتساب مفعّل + رقم موجود → زر واتساب يظهر في صفحة البروفايل وفي الإعدادات وفي FAB عائم</div>
-            <div>• الفيسبوك مفعّل + لينك صحيح → زر فيسبوك يظهر في نفس الأماكن</div>
-            <div>• الاثنين مخفيين → القسم كله يختفي</div>
-        </div>
     </div>
 
     <div class="card">
@@ -757,7 +728,9 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
     </div>
 </div>
 
-<div class="toast" id="toast"><i class="fas fa-info-circle"></i><span id="toastMessage">رسالة</span></div><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<div class="toast" id="toast"><i class="fas fa-info-circle"></i><span id="toastMessage">رسالة</span></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig = {
@@ -803,12 +776,9 @@ let forceLogoutTargetPhone = null;
 let notifTargetPhone = null;
 let areaSelectTargetId = null;
 
-// Social settings
 let socialAdminListener = null;
 let supportDisplayListener = null;
 let currentSocialCache = { whatsappEnabled:true, whatsappNumber:'', facebookEnabled:true, facebookUrl:'' };
-
-// Download page settings
 let downloadPageListener = null;
 let downloadStatsListener = null;
 
@@ -846,6 +816,7 @@ function updateConnectionIndicator(connected){
     }
 }
 
+// PWA Install
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -924,7 +895,6 @@ function loadAutoApprovalSettings(){
             localStorage.setItem('admin_auto_enabled', enabled ? 'true' : 'false');
             localStorage.setItem('admin_auto_minutes', minutes);
         }
-
         const sound = isSoundEnabled();
         const toggle = $id('autoApproveToggle');
         if(toggle) toggle.checked = enabled;
@@ -937,7 +907,6 @@ function loadAutoApprovalSettings(){
         const soundToggle = $id('settingsSoundToggle');
         if(soundToggle) soundToggle.checked = sound;
     }).catch(err=>{
-        console.error('Load settings error:', err);
         const enabled = isAutoApproveEnabled();
         const minutes = getAutoApproveMinutes();
         const sound = isSoundEnabled();
@@ -962,15 +931,10 @@ function saveAutoApproveSetting(){
     let enabled = isAutoApproveEnabled();
     let minutes = getAutoApproveMinutes();
 
-    if(toggle && toggle === document.activeElement){
-        enabled = toggle.checked;
-    } else if(settingsToggle && settingsToggle === document.activeElement){
-        enabled = settingsToggle.checked;
-    } else if(toggle){
-        enabled = toggle.checked;
-    } else if(settingsToggle){
-        enabled = settingsToggle.checked;
-    }
+    if(toggle && toggle === document.activeElement) enabled = toggle.checked;
+    else if(settingsToggle && settingsToggle === document.activeElement) enabled = settingsToggle.checked;
+    else if(toggle) enabled = toggle.checked;
+    else if(settingsToggle) enabled = settingsToggle.checked;
 
     if(minInput){
         const m = Number(minInput.value);
@@ -989,20 +953,13 @@ function saveAutoApproveSetting(){
     if(minDisp) minDisp.innerText = minutes;
 
     db.ref('admin_settings/auto_approval').set({
-        enabled: enabled,
-        minutes: minutes,
-        updatedAt: Date.now()
-    }).then(()=>{
-        console.log('✅ تم حفظ الإعدادات في Firebase:', { enabled, minutes });
-    }).catch(err => {
-        console.error('Failed to save settings to Firebase:', err);
-    });
+        enabled: enabled, minutes: minutes, updatedAt: Date.now()
+    }).then(()=>{}).catch(err => {});
 
     showToast(
         enabled ? `✅ الموافقة التلقائية مفعّلة (${minutes} دقيقة)` : '⏸️ تم إيقاف الموافقة التلقائية',
         enabled ? 'success' : 'info'
     );
-
     if(enabled) setTimeout(checkAutoApproval, 100);
 }
 
@@ -1022,25 +979,18 @@ function playNotificationSound(){
         const playTone = (freq, startTime, duration) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.frequency.value = freq;
-            osc.type = 'sine';
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.value = freq; osc.type = 'sine';
             gain.gain.setValueAtTime(0.3, audioCtx.currentTime + startTime);
             gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startTime + duration);
             osc.start(audioCtx.currentTime + startTime);
             osc.stop(audioCtx.currentTime + startTime + duration);
         };
-        playTone(880, 0, 0.3);
-        playTone(1200, 0.15, 0.3);
-        playTone(880, 0.3, 0.4);
-    } catch(e){ console.log('Sound error:', e); }
+        playTone(880, 0, 0.3); playTone(1200, 0.15, 0.3); playTone(880, 0.3, 0.4);
+    } catch(e){}
 }
 function testSound(){ lastSoundTime = 0; playNotificationSound(); showToast('🔊 اختبار الصوت','info'); }
 
-// ═══════════════════════════════════════════════════════════════
-// Social Settings
-// ═══════════════════════════════════════════════════════════════
 function loadSocialAdminSettings(){
     if(supportDisplayListener){ db.ref('settings/support/whatsapp').off('value', supportDisplayListener); }
     supportDisplayListener = db.ref('settings/support/whatsapp').on('value', s=>{
@@ -1070,7 +1020,6 @@ function loadSocialAdminSettings(){
         renderSocialPreview();
     });
 }
-
 function previewSocialChange(){
     currentSocialCache.whatsappEnabled = $id('socialWhatsappEnabled')?.checked ?? true;
     currentSocialCache.whatsappNumber = ($id('socialWhatsappNumber')?.value || '').trim();
@@ -1078,7 +1027,6 @@ function previewSocialChange(){
     currentSocialCache.facebookUrl = ($id('socialFacebookUrl')?.value || '').trim();
     renderSocialPreview();
 }
-
 function normalizePhone(num){
     if(!num) return '';
     const digits = String(num).replace(/\D/g,'');
@@ -1087,21 +1035,12 @@ function normalizePhone(num){
     if(digits.startsWith('0')) return '2' + digits;
     return digits;
 }
-function isFullUrl(v){
-    return typeof v === 'string' && /^https?:\/\//i.test(v.trim());
-}
-
+function isFullUrl(v){ return typeof v === 'string' && /^https?:\/\//i.test(v.trim()); }
 function renderSocialPreview(){
-    const box = $id('socialPreviewBox');
-    if(!box) return;
-
+    const box = $id('socialPreviewBox'); if(!box) return;
     const supportNum = $id('currentSupportDisplay')?.innerText || '';
-    const finalWhatsappNum = currentSocialCache.whatsappNumber
-        ? currentSocialCache.whatsappNumber
-        : supportNum;
-
+    const finalWhatsappNum = currentSocialCache.whatsappNumber ? currentSocialCache.whatsappNumber : supportNum;
     let html = '';
-
     if(currentSocialCache.whatsappEnabled && finalWhatsappNum){
         html += `<div class="social-preview-btn whatsapp"><i class="fab fa-whatsapp"></i> واتساب</div>`;
     } else if(currentSocialCache.whatsappEnabled){
@@ -1109,7 +1048,6 @@ function renderSocialPreview(){
     } else {
         html += `<div class="social-preview-btn whatsapp hidden-preview"><i class="fab fa-whatsapp"></i> واتساب (مخفي)</div>`;
     }
-
     if(currentSocialCache.facebookEnabled && isFullUrl(currentSocialCache.facebookUrl)){
         html += `<div class="social-preview-btn facebook"><i class="fab fa-facebook-f"></i> فيسبوك</div>`;
     } else if(currentSocialCache.facebookEnabled){
@@ -1117,54 +1055,32 @@ function renderSocialPreview(){
     } else {
         html += `<div class="social-preview-btn facebook hidden-preview"><i class="fab fa-facebook-f"></i> فيسبوك (مخفي)</div>`;
     }
-
     box.innerHTML = html;
 }
-
 function saveSocialSettings(){
     const waEnabled = $id('socialWhatsappEnabled')?.checked ?? true;
     const waNumber = ($id('socialWhatsappNumber')?.value || '').trim();
     const fbEnabled = $id('socialFacebookEnabled')?.checked ?? true;
     const fbUrl = ($id('socialFacebookUrl')?.value || '').trim();
 
-    if(fbEnabled && fbUrl && !/^https?:\/\//i.test(fbUrl)){
-        showToast('❌ رابط الفيسبوك لازم يبدأ بـ http:// أو https://', 'error');
-        return;
-    }
-    if(waEnabled && waNumber && !/^[0-9+\s\-]{8,15}$/.test(waNumber)){
-        showToast('❌ رقم الواتساب غير صحيح', 'error');
-        return;
-    }
+    if(fbEnabled && fbUrl && !/^https?:\/\//i.test(fbUrl)){ showToast('❌ رابط الفيسبوك لازم يبدأ بـ http:// أو https://', 'error'); return; }
+    if(waEnabled && waNumber && !/^[0-9+\s\-]{8,15}$/.test(waNumber)){ showToast('❌ رقم الواتساب غير صحيح', 'error'); return; }
 
     db.ref('settings/social').set({
-        whatsappEnabled: waEnabled,
-        whatsappNumber: waNumber,
-        facebookEnabled: fbEnabled,
-        facebookUrl: fbUrl,
-        updatedAt: Date.now()
-    }).then(()=>{
-        showToast('✅ تم حفظ إعدادات السوشيال', 'success');
-    }).catch(err=>{
-        console.error(err);
-        showToast('❌ فشل الحفظ', 'error');
-    });
+        whatsappEnabled: waEnabled, whatsappNumber: waNumber,
+        facebookEnabled: fbEnabled, facebookUrl: fbUrl, updatedAt: Date.now()
+    }).then(()=>{ showToast('✅ تم حفظ إعدادات السوشيال', 'success'); })
+    .catch(err=>{ showToast('❌ فشل الحفظ', 'error'); });
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Download Page Settings (جديد)
-// ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════
+// Download Page Settings (بدون روابط)
+// ═══════════════════════════════════════════
 function loadDownloadPageSettings(){
     if(downloadPageListener){ db.ref('settings/download_page').off('value', downloadPageListener); }
     downloadPageListener = db.ref('settings/download_page').on('value', snap => {
         const v = snap.val() || {};
-        const setVal = (id, val) => { const el = $id(id); if(el) el.value = val || ''; };
         const setChk = (id, val) => { const el = $id(id); if(el) el.checked = val !== false; };
-
-        setVal('dlApkUrl', v.apkUrl || 'meshwark.apk');
-        setVal('dlAppStoreUrl', v.appStoreUrl || '');
-        setVal('dlPwaUrl', v.pwaUrl || 'https://11xo.github.io/Meshwark/');
-        setVal('dlFacebookUrl', v.facebookUrl || '');
-
         setChk('dlShowAndroid', v.showAndroid);
         setChk('dlShowIOS', v.showIOS);
         setChk('dlShowOpenApp', v.showOpenApp);
@@ -1183,10 +1099,6 @@ function loadDownloadPageSettings(){
 
 function saveDownloadPageSettings(){
     const payload = {
-        apkUrl: ($id('dlApkUrl')?.value || '').trim(),
-        appStoreUrl: ($id('dlAppStoreUrl')?.value || '').trim(),
-        pwaUrl: ($id('dlPwaUrl')?.value || '').trim(),
-        facebookUrl: ($id('dlFacebookUrl')?.value || '').trim(),
         showAndroid: $id('dlShowAndroid')?.checked ?? true,
         showIOS: $id('dlShowIOS')?.checked ?? true,
         showOpenApp: $id('dlShowOpenApp')?.checked ?? true,
@@ -1194,41 +1106,17 @@ function saveDownloadPageSettings(){
         showFacebook: $id('dlShowFacebook')?.checked ?? true,
         updatedAt: Date.now()
     };
-
-    if(payload.appStoreUrl && !/^https?:\/\//i.test(payload.appStoreUrl)){
-        showToast('❌ رابط App Store لازم يبدأ بـ https://', 'error');
-        return;
-    }
-    if(payload.pwaUrl && !/^https?:\/\//i.test(payload.pwaUrl)){
-        showToast('❌ رابط PWA لازم يبدأ بـ https://', 'error');
-        return;
-    }
-    if(payload.facebookUrl && !/^https?:\/\//i.test(payload.facebookUrl)){
-        showToast('❌ رابط الفيسبوك لازم يبدأ بـ https://', 'error');
-        return;
-    }
-
     db.ref('settings/download_page').update(payload).then(()=>{
         showToast('✅ تم حفظ إعدادات صفحة التحميل', 'success');
     }).catch(err=>{
-        console.error(err);
         showToast('❌ فشل الحفظ', 'error');
     });
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Init
-// ═══════════════════════════════════════════════════════════════
 function initApp(){
-    loadAreas();
-    loadRegistrations();
-    loadCustomers();
-    loadBlacklist();
-    loadAutoApprovalSettings();
-    loadSocialAdminSettings();
-    loadDownloadPageSettings();
-    startAutoApprovalLoop();
-    startTimerRefreshLoop();
+    loadAreas(); loadRegistrations(); loadCustomers(); loadBlacklist();
+    loadAutoApprovalSettings(); loadSocialAdminSettings(); loadDownloadPageSettings();
+    startAutoApprovalLoop(); startTimerRefreshLoop();
 }
 
 function loadAreas(){
@@ -1239,22 +1127,15 @@ function loadAreas(){
             const name = (typeof d === 'string') ? d : (d && d.name);
             if(name) areasCache[c.key] = name;
         });
-        renderAreaFilter();
-        renderAreasPage();
-        renderStatsByArea();
-    }, err=>{
-        console.error('Load areas error:', err);
-    });
+        renderAreaFilter(); renderAreasPage(); renderStatsByArea();
+    }, err=>{});
 }
 
 function renderAreaFilter(){
     const c = $id('areaFilter'); if(!c) return;
     const pendingByArea = {};
     Object.values(registrationsCache || {}).forEach(r=>{
-        if(r && r.status === 'pending'){
-            const a = r.area || 'غير محدد';
-            pendingByArea[a] = (pendingByArea[a] || 0) + 1;
-        }
+        if(r && r.status === 'pending'){ const a = r.area || 'غير محدد'; pendingByArea[a] = (pendingByArea[a] || 0) + 1; }
     });
     let html = `<button class="area-chip ${currentAreaFilter==='all'?'active':''}" onclick="filterByArea('all')"><i class="fas fa-globe"></i> كل المناطق</button>`;
     Object.values(areasCache).forEach(area=>{
@@ -1267,8 +1148,7 @@ function renderAreaFilter(){
 
 function filterByArea(area){
     currentAreaFilter = area;
-    renderAreaFilter();
-    renderRegistrationsList();
+    renderAreaFilter(); renderRegistrationsList();
     const label = area === 'all' ? 'كل المناطق' : area;
     showToast(`📍 الفلتر: ${label}`, 'info');
 }
@@ -1276,15 +1156,10 @@ function filterByArea(area){
 function renderAreasPage(){
     const c = $id('areasListContainer'); if(!c) return;
     const areas = Object.values(areasCache);
-    if(areas.length === 0){
-        c.innerHTML = '<div class="empty-state"><i class="fas fa-map"></i><p>لا توجد مناطق مسجلة في Firebase</p></div>';
-        return;
-    }
+    if(areas.length === 0){ c.innerHTML = '<div class="empty-state"><i class="fas fa-map"></i><p>لا توجد مناطق مسجلة في Firebase</p></div>'; return; }
     const customersByArea = {};
     Object.values(customersCache || {}).forEach(cust => {
-        if(!cust) return;
-        const a = cust.area || 'غير محدد';
-        customersByArea[a] = (customersByArea[a] || 0) + 1;
+        if(!cust) return; const a = cust.area || 'غير محدد'; customersByArea[a] = (customersByArea[a] || 0) + 1;
     });
     let html = '';
     areas.forEach(area=>{
@@ -1307,30 +1182,17 @@ function loadRegistrations(){
     db.ref('pending_registrations').on('value', snap=>{
         const oldPending = Object.values(registrationsCache || {}).filter(r=>r && r.status==='pending').length;
         registrationsCache = {};
-        snap.forEach(c=>{
-            registrationsCache[c.key] = { id:c.key, ...c.val() };
-        });
+        snap.forEach(c=>{ registrationsCache[c.key] = { id:c.key, ...c.val() }; });
         const newPending = Object.values(registrationsCache).filter(r=>r && r.status==='pending').length;
         if(newPending > oldPending){ playNotificationSound(); }
-        updateRegistrationsBadge();
-        updateStats();
-        renderAreaFilter();
-        renderRegistrationsList();
-        renderStatsRecent();
-    }, err=>{
-        console.error('Load registrations error:', err);
-        const c = $id('registrationsListContainer');
-        if(c) c.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#ef4444"></i><p style="color:#fca5a5">❌ خطأ في قراءة التسجيلات<br><small style="font-size:11px">' + err.message + '</small></p></div>';
-    });
+        updateRegistrationsBadge(); updateStats(); renderAreaFilter(); renderRegistrationsList(); renderStatsRecent();
+    }, err=>{});
 }
 
 function updateRegistrationsBadge(){
     const pending = Object.values(registrationsCache || {}).filter(r=>r && r.status==='pending').length;
     const badge = $id('registrationsBadge');
-    if(badge){
-        badge.innerText = pending;
-        badge.style.display = pending > 0 ? 'inline-block' : 'none';
-    }
+    if(badge){ badge.innerText = pending; badge.style.display = pending > 0 ? 'inline-block' : 'none'; }
 }
 
 function updateStats(){
@@ -1373,14 +1235,9 @@ function renderRegistrationsList(){
     let list = Object.values(registrationsCache).filter(r=>r);
     if(currentRegTab !== 'all'){ list = list.filter(r=>r.status === currentRegTab); }
     if(currentAreaFilter !== 'all'){ list = list.filter(r=>r.area === currentAreaFilter); }
-    if(search){
-        list = list.filter(r=>(r.name||'').toLowerCase().includes(search) || (r.phone||'').includes(search));
-    }
+    if(search){ list = list.filter(r=>(r.name||'').toLowerCase().includes(search) || (r.phone||'').includes(search)); }
     list.sort((a,b)=>(b.requestedAt||0) - (a.requestedAt||0));
-    if(list.length === 0){
-        c.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد طلبات في القسم ده</p></div>';
-        return;
-    }
+    if(list.length === 0){ c.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد طلبات في القسم ده</p></div>'; return; }
     let html = '';
     list.forEach(r=>{ html += renderRegistrationCard(r); });
     c.innerHTML = html;
@@ -1410,10 +1267,7 @@ function renderRegistrationCard(r){
     }
     const date = r.requestedAt ? new Date(r.requestedAt) : null;
     const timeStr = date ? date.toLocaleString('ar-EG', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : '';
-
-    const areaChangedBadge = (r.areaUpdatedAt && r.areaUpdatedBy === 'customer')
-        ? `<div style="margin-top:6px;padding:6px 10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;font-size:11px;color:#fbbf24"><i class="fas fa-exchange-alt"></i> العميل غيّر منطقته ${new Date(r.areaUpdatedAt).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</div>`
-        : '';
+    const areaChangedBadge = (r.areaUpdatedAt && r.areaUpdatedBy === 'customer') ? `<div style="margin-top:6px;padding:6px 10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;font-size:11px;color:#fbbf24"><i class="fas fa-exchange-alt"></i> العميل غيّر منطقته ${new Date(r.areaUpdatedAt).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</div>` : '';
 
     let actions = '';
     if(r.status === 'pending'){
@@ -1423,21 +1277,18 @@ function renderRegistrationCard(r){
             <a href="https://wa.me/2${r.phone}" target="_blank" class="btn-whatsapp-reg"><i class="fab fa-whatsapp"></i> واتساب</a>
             <a href="tel:${r.phone}" class="btn-call-reg"><i class="fas fa-phone"></i> اتصال</a>
             <button class="btn-ban" onclick="openBanModal('${r.phone}','${r.id}','${r.name}')"><i class="fas fa-user-slash"></i> حظر</button>
-            <button class="btn-delete" onclick="deleteRegistration('${r.id}')"><i class="fas fa-trash"></i></button>
-        `;
+            <button class="btn-delete" onclick="deleteRegistration('${r.id}')"><i class="fas fa-trash"></i></button>`;
     } else if(r.status === 'approved'){
         actions = `
             <a href="https://wa.me/2${r.phone}" target="_blank" class="btn-whatsapp-reg"><i class="fab fa-whatsapp"></i> تواصل</a>
             <a href="tel:${r.phone}" class="btn-call-reg"><i class="fas fa-phone"></i> اتصال</a>
             <button class="btn-ban" onclick="openBanModal('${r.phone}','${r.id}','${r.name}')"><i class="fas fa-user-slash"></i> حظر</button>
-            <button class="btn-delete" onclick="deleteRegistration('${r.id}')"><i class="fas fa-trash"></i></button>
-        `;
+            <button class="btn-delete" onclick="deleteRegistration('${r.id}')"><i class="fas fa-trash"></i></button>`;
     } else {
         actions = `
             <button class="btn-approve" onclick="approveRegistration('${r.id}')"><i class="fas fa-check"></i> موافقة يدوية</button>
             <a href="tel:${r.phone}" class="btn-call-reg"><i class="fas fa-phone"></i> اتصال</a>
-            <button class="btn-delete" onclick="deleteRegistration('${r.id}')"><i class="fas fa-trash"></i></button>
-        `;
+            <button class="btn-delete" onclick="deleteRegistration('${r.id}')"><i class="fas fa-trash"></i></button>`;
     }
 
     const detailsBtn = `<button class="btn-details" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px" onclick="event.stopPropagation();openCustomerDetails('${r.phone}')"><i class="fas fa-eye"></i> 👁️ عرض كل تفاصيل ${r.name}</button>`;
@@ -1466,45 +1317,22 @@ function renderRegistrationCard(r){
 function approveRegistration(id){
     const reg = registrationsCache[id]; if(!reg) return;
     const clean = (reg.phone||'').replace(/\D/g,'');
-    if(blacklistCache[clean]){
-        showToast('⚠️ الرقم ده محظور!','error');
-        return;
-    }
-    if(!reg.area){
-        openAreaSelectModal(id);
-        return;
-    }
+    if(blacklistCache[clean]){ showToast('⚠️ الرقم ده محظور!','error'); return; }
+    if(!reg.area){ openAreaSelectModal(id); return; }
     completeApproval(id, reg.area);
 }
 
 function completeApproval(id, area){
     const reg = registrationsCache[id]; if(!reg) return;
     const clean = (reg.phone||'').replace(/\D/g,'');
-
-    db.ref('pending_registrations/'+id).update({
-        status: 'approved',
-        area: area,
-        approvedAt: Date.now(),
-        approvedBy: 'admin'
-    }).then(()=>{
+    db.ref('pending_registrations/'+id).update({ status: 'approved', area: area, approvedAt: Date.now(), approvedBy: 'admin' })
+    .then(()=>{
         return Promise.all([
-            db2.ref('approved_users/'+clean).update({
-                name: reg.name, phone: reg.phone, area: area,
-                address: reg.address || '',
-                approvedAt: Date.now(), source: 'admin'
-            }),
-            db2.ref('customers/'+clean).update({
-                name: reg.name, phone: reg.phone, area: area,
-                address: reg.address || '',
-                registeredAt: Date.now(), points: 0
-            })
+            db2.ref('approved_users/'+clean).update({ name: reg.name, phone: reg.phone, area: area, address: reg.address || '', approvedAt: Date.now(), source: 'admin' }),
+            db2.ref('customers/'+clean).update({ name: reg.name, phone: reg.phone, area: area, address: reg.address || '', registeredAt: Date.now(), points: 0 })
         ]);
-    }).then(()=>{
-        showToast(`✅ تمت الموافقة على ${reg.name}`,'success');
-    }).catch(err=>{
-        console.error(err);
-        showToast('❌ خطأ في الموافقة','error');
-    });
+    }).then(()=>{ showToast(`✅ تمت الموافقة على ${reg.name}`,'success'); })
+    .catch(err=>{ showToast('❌ خطأ في الموافقة','error'); });
 }
 
 function openRejectModal(id){
@@ -1512,33 +1340,21 @@ function openRejectModal(id){
     rejectTargetId = id;
     $id('rejectModalSub').innerText = `رفض: ${reg.name} - ${reg.phone}`;
     $id('rejectReasonInput').value = '';
-    $id('rejectOverlay').classList.add('show');
-    $id('rejectModal').classList.add('show');
+    $id('rejectOverlay').classList.add('show'); $id('rejectModal').classList.add('show');
 }
-function closeRejectModal(){
-    $id('rejectOverlay').classList.remove('show');
-    $id('rejectModal').classList.remove('show');
-    rejectTargetId = null;
-}
+function closeRejectModal(){ $id('rejectOverlay').classList.remove('show'); $id('rejectModal').classList.remove('show'); rejectTargetId = null; }
 function confirmReject(){
     if(!rejectTargetId) return;
     const reason = $id('rejectReasonInput').value.trim();
-    db.ref('pending_registrations/'+rejectTargetId).update({
-        status: 'rejected',
-        rejectedAt: Date.now(),
-        rejectReason: reason || 'لم يتم تحديد سبب'
-    }).then(()=>{
-        showToast('❌ تم رفض الطلب','info');
-        closeRejectModal();
-    }).catch(()=>{ showToast('خطأ في الرفض','error'); });
+    db.ref('pending_registrations/'+rejectTargetId).update({ status: 'rejected', rejectedAt: Date.now(), rejectReason: reason || 'لم يتم تحديد سبب' })
+    .then(()=>{ showToast('❌ تم رفض الطلب','info'); closeRejectModal(); })
+    .catch(()=>{ showToast('خطأ في الرفض','error'); });
 }
 
 function deleteRegistration(id){
     const reg = registrationsCache[id]; if(!reg) return;
     showConfirm('fa-trash','حذف الطلب',`متأكد من حذف طلب <b>${reg.name}</b> نهائياً؟`,()=>{
-        db.ref('pending_registrations/'+id).remove()
-            .then(()=>showToast('✅ تم الحذف','success'))
-            .catch(()=>showToast('خطأ في الحذف','error'));
+        db.ref('pending_registrations/'+id).remove().then(()=>showToast('✅ تم الحذف','success')).catch(()=>showToast('خطأ في الحذف','error'));
     });
 }
 
@@ -1548,58 +1364,34 @@ function openBanModal(phone, regId, name){
     $id('banModalSub').innerText = `حظر: ${name} - ${phone}`;
     $id('banReasonInput').value = '';
     $id('permanentBanToggle').checked = true;
-    $id('banOverlay').classList.add('show');
-    $id('banModal').classList.add('show');
+    $id('banOverlay').classList.add('show'); $id('banModal').classList.add('show');
 }
-function closeBanModal(){
-    $id('banOverlay').classList.remove('show');
-    $id('banModal').classList.remove('show');
-    banTargetPhone = null;
-    banTargetRegId = null;
-}
+function closeBanModal(){ $id('banOverlay').classList.remove('show'); $id('banModal').classList.remove('show'); banTargetPhone = null; banTargetRegId = null; }
 function confirmBan(){
     if(!banTargetPhone) return;
     const reason = $id('banReasonInput').value.trim() || 'بدون سبب';
     const permanent = $id('permanentBanToggle').checked;
-    db.ref('blacklist/'+banTargetPhone).set({
-        phone: banTargetPhone,
-        reason: reason,
-        permanent: permanent,
-        bannedAt: Date.now()
-    }).then(()=>{
-        if(banTargetRegId){
-            db.ref('pending_registrations/'+banTargetRegId).update({ status: 'banned', bannedAt: Date.now() });
-        }
+    db.ref('blacklist/'+banTargetPhone).set({ phone: banTargetPhone, reason: reason, permanent: permanent, bannedAt: Date.now() })
+    .then(()=>{
+        if(banTargetRegId){ db.ref('pending_registrations/'+banTargetRegId).update({ status: 'banned', bannedAt: Date.now() }); }
         db2.ref('approved_users/'+banTargetPhone).remove();
         db2.ref('customers/'+banTargetPhone).remove();
-        showToast('🚫 تم حظر الرقم','success');
-        closeBanModal();
-    }).catch(err=>{
-        console.error(err);
-        showToast('خطأ في الحظر','error');
-    });
+        showToast('🚫 تم حظر الرقم','success'); closeBanModal();
+    }).catch(err=>{ showToast('خطأ في الحظر','error'); });
 }
 
 function loadBlacklist(){
     db.ref('blacklist').on('value', snap=>{
         blacklistCache = {};
-        snap.forEach(c=>{
-            blacklistCache[c.key] = { id:c.key, ...c.val() };
-        });
-        renderBlacklist();
-        updateStats();
-    }, err=>{
-        console.error('Load blacklist error:', err);
-    });
+        snap.forEach(c=>{ blacklistCache[c.key] = { id:c.key, ...c.val() }; });
+        renderBlacklist(); updateStats();
+    }, err=>{});
 }
 
 function renderBlacklist(){
     const c = $id('blacklistContainer'); if(!c) return;
     const list = Object.values(blacklistCache || {}).filter(b=>b);
-    if(list.length === 0){
-        c.innerHTML = '<div class="empty-state"><i class="fas fa-user-slash"></i><p>لا يوجد محظورين</p></div>';
-        return;
-    }
+    if(list.length === 0){ c.innerHTML = '<div class="empty-state"><i class="fas fa-user-slash"></i><p>لا يوجد محظورين</p></div>'; return; }
     list.sort((a,b)=>(b.bannedAt||0) - (a.bannedAt||0));
     let html = '';
     list.forEach(b=>{
@@ -1623,83 +1415,52 @@ function renderBlacklist(){
 
 function unbanNumber(phone){
     showConfirm('fa-unlock','فك الحظر',`متأكد من فك حظر <b>${phone}</b>؟`,()=>{
-        db.ref('blacklist/'+phone).remove()
-            .then(()=>showToast('✅ تم فك الحظر','success'))
-            .catch(()=>showToast('خطأ','error'));
+        db.ref('blacklist/'+phone).remove().then(()=>showToast('✅ تم فك الحظر','success')).catch(()=>showToast('خطأ','error'));
     });
 }
 
 function loadCustomers(){
     db2.ref('customers').on('value', snap=>{
         customersCache = {};
-        snap.forEach(c=>{
-            customersCache[c.key] = { phone:c.key, ...c.val() };
-        });
-        renderCustomersList();
-        updateStats();
-    }, err=>{
-        console.error('Load customers error:', err);
-    });
+        snap.forEach(c=>{ customersCache[c.key] = { phone:c.key, ...c.val() }; });
+        renderCustomersList(); updateStats();
+    }, err=>{});
 }
 
 function openAreaSelectModal(id){
     areaSelectTargetId = id;
     const reg = registrationsCache[id];
-    const modal = $id('areaSelectModal');
-    const overlay = $id('areaSelectOverlay');
-    const sub = $id('areaSelectSub');
-    const list = $id('areaSelectList');
-
+    const modal = $id('areaSelectModal'); const overlay = $id('areaSelectOverlay');
+    const sub = $id('areaSelectSub'); const list = $id('areaSelectList');
     if(sub) sub.innerText = `${reg.name} - ${reg.phone}`;
-
     const areas = Object.values(areasCache);
-    if(areas.length === 0){
-        list.innerHTML = '<div class="empty-state" style="padding:30px 20px"><i class="fas fa-map"></i><p>مفيش مناطق مسجلة في النظام</p></div>';
-    } else {
+    if(areas.length === 0){ list.innerHTML = '<div class="empty-state" style="padding:30px 20px"><i class="fas fa-map"></i><p>مفيش مناطق مسجلة في النظام</p></div>'; }
+    else {
         let html = '';
         areas.forEach(a=>{
-            html += `<div class="area-select-item" onclick="selectAreaForApproval('${a.replace(/'/g,"\\'")}')">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>${a}</span>
-                <i class="fas fa-chevron-left" style="margin-right:auto;color:#64748b"></i>
-            </div>`;
+            html += `<div class="area-select-item" onclick="selectAreaForApproval('${a.replace(/'/g,"\\'")}')"><i class="fas fa-map-marker-alt"></i><span>${a}</span><i class="fas fa-chevron-left" style="margin-right:auto;color:#64748b"></i></div>`;
         });
         list.innerHTML = html;
     }
-
-    if(overlay) overlay.classList.add('show');
-    if(modal) modal.classList.add('show');
+    if(overlay) overlay.classList.add('show'); if(modal) modal.classList.add('show');
 }
-
 function closeAreaSelectModal(){
-    const modal = $id('areaSelectModal');
-    const overlay = $id('areaSelectOverlay');
-    if(modal) modal.classList.remove('show');
-    if(overlay) overlay.classList.remove('show');
-    areaSelectTargetId = null;
+    $id('areaSelectModal').classList.remove('show'); $id('areaSelectOverlay').classList.remove('show'); areaSelectTargetId = null;
 }
-
 function selectAreaForApproval(area){
     if(!areaSelectTargetId) return;
     const id = areaSelectTargetId;
     closeAreaSelectModal();
-    showConfirm('fa-check', 'تأكيد الموافقة', `المنطقة المختارة: <b>${area}</b><br>متأكد من الموافقة على العميل؟`, ()=>{
-        completeApproval(id, area);
-    });
+    showConfirm('fa-check', 'تأكيد الموافقة', `المنطقة المختارة: <b>${area}</b><br>متأكد من الموافقة على العميل؟`, ()=>{ completeApproval(id, area); });
 }
 
 function renderCustomersList(){
     const c = $id('customersListContainer'); if(!c) return;
     const search = ($id('custSearchInput')?.value||'').toLowerCase().trim();
     let list = Object.values(customersCache || {}).filter(cust=>cust);
-    if(search){
-        list = list.filter(cust => (cust.name||'').toLowerCase().includes(search) || (cust.phone||'').includes(search));
-    }
+    if(search){ list = list.filter(cust => (cust.name||'').toLowerCase().includes(search) || (cust.phone||'').includes(search)); }
     list.sort((a,b)=>(b.registeredAt||0) - (a.registeredAt||0));
-    if(list.length === 0){
-        c.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>لا يوجد عملاء</p></div>';
-        return;
-    }
+    if(list.length === 0){ c.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>لا يوجد عملاء</p></div>'; return; }
     let html = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">إجمالي: <b style="color:#fff">${list.length}</b> عميل</div>`;
     list.forEach(cust=>{
         const date = cust.registeredAt ? new Date(cust.registeredAt).toLocaleDateString('ar-EG') : '';
@@ -1737,8 +1498,7 @@ function openCustomerDetails(phone){
     const clean = phone.replace(/\D/g,'');
     $id('customerDetailsSub').innerText = phone;
     $id('customerDetailsBody').innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin" style="color:#8b5cf6"></i><p>جاري التحميل...</p></div>';
-    $id('customerDetailsOverlay').classList.add('show');
-    $id('customerDetailsModal').classList.add('show');
+    $id('customerDetailsOverlay').classList.add('show'); $id('customerDetailsModal').classList.add('show');
 
     Promise.all([
         db2.ref('customers/'+phone).once('value'),
@@ -1761,16 +1521,12 @@ function openCustomerDetails(phone){
 
         let latestReg = null;
         regSnap.forEach(c => {
-            const rr = c.val();
-            if(!rr) return;
+            const rr = c.val(); if(!rr) return;
             if(!latestReg || (rr.requestedAt||0) > (latestReg.requestedAt||0)) latestReg = rr;
         });
 
         const orders = [];
-        ordersSnap.forEach(c=>{
-            const o = c.val();
-            orders.push({ id: c.key, ...o });
-        });
+        ordersSnap.forEach(c=>{ const o = c.val(); orders.push({ id: c.key, ...o }); });
         orders.sort((a,b)=>(b.time||0) - (a.time||0));
 
         const totalOrders = orders.length;
@@ -1796,7 +1552,6 @@ function openCustomerDetails(phone){
         const challenges = challengesSnap.val() || {};
         const weekKeys = Object.keys(challenges).sort().reverse();
         const currentWeek = weekKeys[0] ? challenges[weekKeys[0]] : null;
-
         const invites = invitesSnap.val();
 
         let html = `
@@ -1805,9 +1560,7 @@ function openCustomerDetails(phone){
                 <div class="customer-details-name">${cust.name||'بدون اسم'}</div>
                 <div class="customer-details-phone">📱 ${cust.phone||phone}</div>
                 <div class="customer-details-badges">
-                    <span class="customer-details-badge" style="background:rgba(139,92,246,.2);color:#a78bfa;border:1px solid rgba(139,92,246,.4)">
-                        <i class="fas fa-map-marker-alt"></i> ${cust.area||'-'}
-                    </span>
+                    <span class="customer-details-badge" style="background:rgba(139,92,246,.2);color:#a78bfa;border:1px solid rgba(139,92,246,.4)"><i class="fas fa-map-marker-alt"></i> ${cust.area||'-'}</span>
                     ${cust.isSuspended ? `<span class="customer-details-badge" style="background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.4)">⏸️ معلق</span>` : ''}
                     ${blacklist ? `<span class="customer-details-badge" style="background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.4)">🚫 محظور</span>` : ''}
                 </div>
@@ -1815,22 +1568,10 @@ function openCustomerDetails(phone){
             </div>
 
             <div class="customer-stats-grid">
-                <div class="customer-stat" style="border-color:rgba(139,92,246,.35)">
-                    <div class="customer-stat-label" style="color:#a78bfa">الطلبات</div>
-                    <div class="customer-stat-value">${totalOrders}</div>
-                </div>
-                <div class="customer-stat" style="border-color:rgba(245,158,11,.35)">
-                    <div class="customer-stat-label" style="color:#fbbf24">النقاط</div>
-                    <div class="customer-stat-value" style="color:#fbbf24">${points}</div>
-                </div>
-                <div class="customer-stat" style="border-color:rgba(16,185,129,.35)">
-                    <div class="customer-stat-label" style="color:#34d399">مكتمل</div>
-                    <div class="customer-stat-value" style="color:#34d399">${completedOrders}</div>
-                </div>
-                <div class="customer-stat" style="border-color:rgba(6,182,212,.35)">
-                    <div class="customer-stat-label" style="color:#22d3ee">إجمالي</div>
-                    <div class="customer-stat-value" style="color:#10b981">${totalSpent} ج</div>
-                </div>
+                <div class="customer-stat" style="border-color:rgba(139,92,246,.35)"><div class="customer-stat-label" style="color:#a78bfa">الطلبات</div><div class="customer-stat-value">${totalOrders}</div></div>
+                <div class="customer-stat" style="border-color:rgba(245,158,11,.35)"><div class="customer-stat-label" style="color:#fbbf24">النقاط</div><div class="customer-stat-value" style="color:#fbbf24">${points}</div></div>
+                <div class="customer-stat" style="border-color:rgba(16,185,129,.35)"><div class="customer-stat-label" style="color:#34d399">مكتمل</div><div class="customer-stat-value" style="color:#34d399">${completedOrders}</div></div>
+                <div class="customer-stat" style="border-color:rgba(6,182,212,.35)"><div class="customer-stat-label" style="color:#22d3ee">إجمالي</div><div class="customer-stat-value" style="color:#10b981">${totalSpent} ج</div></div>
             </div>
 
             <div class="customer-info-box">
@@ -1850,58 +1591,24 @@ function openCustomerDetails(phone){
 
             ${rewardsList.length > 0 ? `
             <div style="margin-bottom:16px">
-                <div class="customer-section-title">
-                    <i class="fas fa-gift" style="color:#fbbf24"></i> سجل المكافآت (${rewardsList.length}) — إجمالي ${totalRedeemed} نقطة مستخدمة
-                </div>
+                <div class="customer-section-title"><i class="fas fa-gift" style="color:#fbbf24"></i> سجل المكافآت (${rewardsList.length}) — إجمالي ${totalRedeemed} نقطة مستخدمة</div>
                 ${rewardsList.slice(0, 20).map(r=>{
                     const typeIcons = { 'fakka': '🎫', 'delivery': '🛵', 'discount': '🏷️' };
-                    const typeColors = {
-                        'fakka': { bg:'rgba(244,63,94,.1)', border:'rgba(244,63,94,.3)', color:'#f43f5e' },
-                        'delivery': { bg:'rgba(16,185,129,.1)', border:'rgba(16,185,129,.3)', color:'#34d399' },
-                        'discount': { bg:'rgba(245,158,11,.1)', border:'rgba(245,158,11,.3)', color:'#fbbf24' }
-                    };
+                    const typeColors = { 'fakka': { bg:'rgba(244,63,94,.1)', border:'rgba(244,63,94,.3)', color:'#f43f5e' }, 'delivery': { bg:'rgba(16,185,129,.1)', border:'rgba(16,185,129,.3)', color:'#34d399' }, 'discount': { bg:'rgba(245,158,11,.1)', border:'rgba(245,158,11,.3)', color:'#fbbf24' } };
                     const cc = typeColors[r.type] || typeColors.discount;
                     const date = r.usedAt ? new Date(r.usedAt).toLocaleString('ar-EG', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : '';
-                    return `<div class="customer-reward-item" style="background:${cc.bg};border:1px solid ${cc.border}">
-                        <div class="customer-reward-row">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
-                                <span class="customer-reward-icon">${typeIcons[r.type] || '🎁'}</span>
-                                <div class="customer-reward-info">
-                                    <div class="customer-reward-title" style="color:${cc.color}">${r.typeName || r.type}</div>
-                                    ${r.cardCode ? `<div class="customer-reward-sub" style="font-family:monospace">كود: ${r.cardCode}</div>` : ''}
-                                    ${r.discountValue ? `<div class="customer-reward-sub">خصم: ${r.discountValue} ج</div>` : ''}
-                                    <div class="customer-reward-date">${date}</div>
-                                </div>
-                            </div>
-                            <span class="customer-reward-cost">-${r.cost} ⭐</span>
-                        </div>
-                    </div>`;
+                    return `<div class="customer-reward-item" style="background:${cc.bg};border:1px solid ${cc.border}"><div class="customer-reward-row"><div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0"><span class="customer-reward-icon">${typeIcons[r.type] || '🎁'}</span><div class="customer-reward-info"><div class="customer-reward-title" style="color:${cc.color}">${r.typeName || r.type}</div>${r.cardCode ? `<div class="customer-reward-sub" style="font-family:monospace">كود: ${r.cardCode}</div>` : ''}${r.discountValue ? `<div class="customer-reward-sub">خصم: ${r.discountValue} ج</div>` : ''}<div class="customer-reward-date">${date}</div></div></div><span class="customer-reward-cost">-${r.cost} ⭐</span></div></div>`;
                 }).join('')}
                 ${rewardsList.length > 20 ? `<div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:8px">+ ${rewardsList.length - 20} سجل أقدم</div>` : ''}
-            </div>` : `
-            <div style="background:rgba(100,116,139,.1);border:1px solid rgba(100,116,139,.3);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center">
-                <div style="font-size:12px;color:#94a3b8"><i class="fas fa-gift"></i> لم يستخدم أي مكافآت بعد</div>
-            </div>`}
+            </div>` : `<div style="background:rgba(100,116,139,.1);border:1px solid rgba(100,116,139,.3);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center"><div style="font-size:12px;color:#94a3b8"><i class="fas fa-gift"></i> لم يستخدم أي مكافآت بعد</div></div>`}
 
             <div style="margin-bottom:16px">
                 <div class="customer-section-title"><i class="fas fa-receipt" style="color:#22d3ee"></i> كل الطلبات (${orders.length})</div>
-                ${orders.length === 0 ? '<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px">لا توجد طلبات</div>' :
-                orders.slice(0, 20).map(o=>{
-                    const statusMap = {
-                        'ready_for_driver': { text:'في انتظار', color:'#fbbf24' },
-                        'active': { text:'نشط', color:'#a78bfa' },
-                        'completed': { text:'مكتمل', color:'#34d399' },
-                        'cancelled': { text:'ملغي', color:'#fca5a5' }
-                    };
+                ${orders.length === 0 ? '<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px">لا توجد طلبات</div>' : orders.slice(0, 20).map(o=>{
+                    const statusMap = { 'ready_for_driver': { text:'في انتظار', color:'#fbbf24' }, 'active': { text:'نشط', color:'#a78bfa' }, 'completed': { text:'مكتمل', color:'#34d399' }, 'cancelled': { text:'ملغي', color:'#fca5a5' } };
                     const s = statusMap[o.status] || { text:o.status, color:'#94a3b8' };
                     const date = o.time ? new Date(o.time).toLocaleString('ar-EG', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : '';
-                    return `<div class="customer-order-item">
-                        <div style="flex:1;min-width:0">
-                            <div style="font-size:12.5px;font-weight:900;color:#fff">${o.type||'طلب'}</div>
-                            <div style="font-size:10.5px;color:#94a3b8;margin-top:2px">${date} • ${o.price||0} ج</div>
-                        </div>
-                        <span style="padding:3px 10px;border-radius:10px;font-size:10px;font-weight:900;background:${s.color}22;color:${s.color};border:1px solid ${s.color}55;white-space:nowrap">${s.text}</span>
-                    </div>`;
+                    return `<div class="customer-order-item"><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:900;color:#fff">${o.type||'طلب'}</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px">${date} • ${o.price||0} ج</div></div><span style="padding:3px 10px;border-radius:10px;font-size:10px;font-weight:900;background:${s.color}22;color:${s.color};border:1px solid ${s.color}55;white-space:nowrap">${s.text}</span></div>`;
                 }).join('')}
                 ${orders.length > 20 ? `<div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:8px">+ ${orders.length - 20} طلب أقدم</div>` : ''}
             </div>
@@ -1911,90 +1618,39 @@ function openCustomerDetails(phone){
                 <div class="customer-section-title"><i class="fas fa-bell" style="color:#22d3ee"></i> الإشعارات (${notifList.length})</div>
                 ${notifList.slice(0, 5).map(n=>{
                     const date = n.sentAt ? new Date(n.sentAt).toLocaleDateString('ar-EG') : '';
-                    return `<div style="background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.3);border-radius:10px;padding:8px 10px;margin-bottom:6px">
-                        <div style="font-size:11.5px;font-weight:900;color:#22d3ee">${n.title}</div>
-                        <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px">${n.body}</div>
-                        <div style="font-size:9.5px;color:#64748b;margin-top:3px">${date} ${n.read?'✓ مقروء':'• غير مقروء'}</div>
-                    </div>`;
+                    return `<div style="background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.3);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div style="font-size:11.5px;font-weight:900;color:#22d3ee">${n.title}</div><div style="font-size:10.5px;color:#cbd5e1;margin-top:2px">${n.body}</div><div style="font-size:9.5px;color:#64748b;margin-top:3px">${date} ${n.read?'✓ مقروء':'• غير مقروء'}</div></div>`;
                 }).join('')}
             </div>` : ''}
 
-            ${invites ? `
-            <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:14px;padding:12px;margin-bottom:16px">
-                <div style="font-size:12px;font-weight:900;color:#34d399;margin-bottom:6px"><i class="fas fa-user-plus"></i> كود الدعوة</div>
-                <div style="font-size:11px;color:#cbd5e1">استخدم كود: <b style="color:#fff">${invites.code||'-'}</b></div>
-            </div>` : ''}
+            ${invites ? `<div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:14px;padding:12px;margin-bottom:16px"><div style="font-size:12px;font-weight:900;color:#34d399;margin-bottom:6px"><i class="fas fa-user-plus"></i> كود الدعوة</div><div style="font-size:11px;color:#cbd5e1">استخدم كود: <b style="color:#fff">${invites.code||'-'}</b></div></div>` : ''}
 
             <div class="customer-actions-grid">
-                <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openEditCustModal('${phone}'),300)">
-                    <i class="fas fa-user-edit"></i> تعديل البيانات
-                </button>
-                <button class="btn" style="background:linear-gradient(135deg,#06b6d4,#0891b2);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openNotifModal('${phone}','${cust.name}'),300)">
-                    <i class="fas fa-bell"></i> إرسال إشعار
-                </button>
-                <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openPointsModal('${phone}','${cust.name}'),300)">
-                    <i class="fas fa-coins"></i> تعديل النقاط
-                </button>
-                <a href="https://wa.me/2${phone}" target="_blank" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);padding:10px;font-size:12px;text-decoration:none;color:#fff">
-                    <i class="fab fa-whatsapp"></i> واتساب
-                </a>
-                ${cust.isSuspended ?
-                    `<button class="btn" style="background:linear-gradient(135deg,#10b981,#059669);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>unsuspendCustomer('${phone}'),300)"><i class="fas fa-play"></i> فك التعليق</button>` :
-                    `<button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openSuspendModal('${phone}','${cust.name}'),300)"><i class="fas fa-pause-circle"></i> تعليق</button>`
-                }
-                <button class="btn" style="background:linear-gradient(135deg,#ef4444,#dc2626);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openForceLogoutModal('${phone}','${cust.name}'),300)">
-                    <i class="fas fa-sign-out-alt"></i> طرد
-                </button>
-                <button class="btn" style="background:linear-gradient(135deg,#475569,#334155);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openBanModal('${phone}','','${cust.name}'),300)">
-                    <i class="fas fa-user-slash"></i> حظر
-                </button>
-                <button class="btn" style="background:rgba(220,38,38,.3);border:1px solid rgba(220,38,38,.5);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>deleteCustomerCompletely('${phone}','${cust.name}'),300)">
-                    <i class="fas fa-trash-alt"></i> حذف نهائي
-                </button>
-            </div>
-        `;
-
+                <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openEditCustModal('${phone}'),300)"><i class="fas fa-user-edit"></i> تعديل البيانات</button>
+                <button class="btn" style="background:linear-gradient(135deg,#06b6d4,#0891b2);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openNotifModal('${phone}','${cust.name}'),300)"><i class="fas fa-bell"></i> إرسال إشعار</button>
+                <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openPointsModal('${phone}','${cust.name}'),300)"><i class="fas fa-coins"></i> تعديل النقاط</button>
+                <a href="https://wa.me/2${phone}" target="_blank" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);padding:10px;font-size:12px;text-decoration:none;color:#fff"><i class="fab fa-whatsapp"></i> واتساب</a>
+                ${cust.isSuspended ? `<button class="btn" style="background:linear-gradient(135deg,#10b981,#059669);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>unsuspendCustomer('${phone}'),300)"><i class="fas fa-play"></i> فك التعليق</button>` : `<button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openSuspendModal('${phone}','${cust.name}'),300)"><i class="fas fa-pause-circle"></i> تعليق</button>`}
+                <button class="btn" style="background:linear-gradient(135deg,#ef4444,#dc2626);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openForceLogoutModal('${phone}','${cust.name}'),300)"><i class="fas fa-sign-out-alt"></i> طرد</button>
+                <button class="btn" style="background:linear-gradient(135deg,#475569,#334155);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>openBanModal('${phone}','','${cust.name}'),300)"><i class="fas fa-user-slash"></i> حظر</button>
+                <button class="btn" style="background:rgba(220,38,38,.3);border:1px solid rgba(220,38,38,.5);padding:10px;font-size:12px" onclick="closeCustomerDetails();setTimeout(()=>deleteCustomerCompletely('${phone}','${cust.name}'),300)"><i class="fas fa-trash-alt"></i> حذف نهائي</button>
+            </div>`;
         $id('customerDetailsBody').innerHTML = html;
     }).catch(err=>{
-        console.error('Error loading customer details:', err);
         $id('customerDetailsBody').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#ef4444"></i><p>حدث خطأ في تحميل البيانات</p></div>';
     });
 }
 
-function closeCustomerDetails(){
-    $id('customerDetailsOverlay').classList.remove('show');
-    $id('customerDetailsModal').classList.remove('show');
-}
-
-function openPointsModal(phone, name){
-    pointsTargetPhone = phone;
-    const cust = customersCache[phone] || {};
-    $id('pointsModalSub').innerText = `${name} - ${phone}`;
-    $id('newPointsInput').value = cust.points || 0;
-    $id('pointsOverlay').classList.add('show');
-    $id('pointsModal').classList.add('show');
-}
-function closePointsModal(){
-    $id('pointsOverlay').classList.remove('show');
-    $id('pointsModal').classList.remove('show');
-    pointsTargetPhone = null;
-}
-function addPoints(delta){
-    const input = $id('newPointsInput');
-    const current = Number(input.value) || 0;
-    input.value = Math.max(0, current + delta);
-}
+function closeCustomerDetails(){ $id('customerDetailsOverlay').classList.remove('show'); $id('customerDetailsModal').classList.remove('show'); }
+function openPointsModal(phone, name){ pointsTargetPhone = phone; const cust = customersCache[phone] || {}; $id('pointsModalSub').innerText = `${name} - ${phone}`; $id('newPointsInput').value = cust.points || 0; $id('pointsOverlay').classList.add('show'); $id('pointsModal').classList.add('show'); }
+function closePointsModal(){ $id('pointsOverlay').classList.remove('show'); $id('pointsModal').classList.remove('show'); pointsTargetPhone = null; }
+function addPoints(delta){ const input = $id('newPointsInput'); const current = Number(input.value) || 0; input.value = Math.max(0, current + delta); }
 function confirmPointsEdit(){
     if(!pointsTargetPhone) return;
     const newPoints = Number($id('newPointsInput').value) || 0;
     const clean = pointsTargetPhone.replace(/\D/g,'');
-    Promise.all([
-        db2.ref('customers/'+pointsTargetPhone+'/points').set(newPoints),
-        db.ref('users_points/'+clean).set(newPoints)
-    ]).then(()=>{
-        showToast(`✅ تم تحديث النقاط: ${newPoints}`,'success');
-        closePointsModal();
-    }).catch(()=>showToast('خطأ في الحفظ','error'));
+    Promise.all([db2.ref('customers/'+pointsTargetPhone+'/points').set(newPoints), db.ref('users_points/'+clean).set(newPoints)])
+    .then(()=>{ showToast(`✅ تم تحديث النقاط: ${newPoints}`,'success'); closePointsModal(); })
+    .catch(()=>showToast('خطأ في الحفظ','error'));
 }
 
 function openEditCustModal(phone){
@@ -2004,182 +1660,81 @@ function openEditCustModal(phone){
     $id('editCustName').value = cust.name || '';
     $id('editCustAddress').value = cust.address || '';
     $id('editCustPoints').value = cust.points || 0;
-    const hidden = $id('editCustAreaHidden');
-    if(hidden) hidden.value = cust.area || '';
-    const disp = $id('editCustAreaDisplay');
-    if(disp) disp.innerText = cust.area || '-';
-    $id('editCustOverlay').classList.add('show');
-    $id('editCustModal').classList.add('show');
+    const hidden = $id('editCustAreaHidden'); if(hidden) hidden.value = cust.area || '';
+    const disp = $id('editCustAreaDisplay'); if(disp) disp.innerText = cust.area || '-';
+    $id('editCustOverlay').classList.add('show'); $id('editCustModal').classList.add('show');
 }
-function closeEditCustModal(){
-    $id('editCustOverlay').classList.remove('show');
-    $id('editCustModal').classList.remove('show');
-    editCustTargetPhone = null;
-}
+function closeEditCustModal(){ $id('editCustOverlay').classList.remove('show'); $id('editCustModal').classList.remove('show'); editCustTargetPhone = null; }
 function saveCustomerEdit(){
     if(!editCustTargetPhone) return;
     const newName = $id('editCustName').value.trim();
     const newAddress = $id('editCustAddress').value.trim();
     const newPoints = Number($id('editCustPoints').value) || 0;
-    const hidden = $id('editCustAreaHidden');
-    const currentArea = hidden ? hidden.value : (customersCache[editCustTargetPhone]?.area || '');
     if(!newName){ showToast('اكتب الاسم','error'); return; }
-
     const clean = editCustTargetPhone.replace(/\D/g,'');
     const promises = [
-        db2.ref('customers/'+editCustTargetPhone).update({
-            name: newName,
-            address: newAddress,
-            points: newPoints
-        }),
-        db2.ref('approved_users/'+editCustTargetPhone).update({
-            name: newName,
-            address: newAddress
-        }),
+        db2.ref('customers/'+editCustTargetPhone).update({ name: newName, address: newAddress, points: newPoints }),
+        db2.ref('approved_users/'+editCustTargetPhone).update({ name: newName, address: newAddress }),
         db.ref('users_points/'+clean).set(newPoints)
     ];
-
-    promises.push(
-        db.ref('pending_registrations').orderByChild('phone').equalTo(editCustTargetPhone).once('value').then(snap=>{
-            const ps = [];
-            snap.forEach(c => {
-                ps.push(db.ref('pending_registrations/'+c.key).update({
-                    name: newName,
-                    address: newAddress
-                }).catch(()=>{}));
-            });
-            return Promise.all(ps);
-        }).catch(()=>{})
-    );
+    promises.push(db.ref('pending_registrations').orderByChild('phone').equalTo(editCustTargetPhone).once('value').then(snap=>{
+        const ps = []; snap.forEach(c => { ps.push(db.ref('pending_registrations/'+c.key).update({ name: newName, address: newAddress }).catch(()=>{})); }); return Promise.all(ps);
+    }).catch(()=>{}));
 
     Promise.all(promises).then(()=>{
-        if(customersCache[editCustTargetPhone]){
-            customersCache[editCustTargetPhone].name = newName;
-            customersCache[editCustTargetPhone].address = newAddress;
-            customersCache[editCustTargetPhone].points = newPoints;
-        }
-        renderCustomersList();
-        renderRegistrationsList();
-        showToast('✅ تم حفظ التعديلات','success');
-        closeEditCustModal();
-    }).catch(err=>{
-        console.error(err);
-        showToast('❌ خطأ في الحفظ','error');
-    });
+        if(customersCache[editCustTargetPhone]){ customersCache[editCustTargetPhone].name = newName; customersCache[editCustTargetPhone].address = newAddress; customersCache[editCustTargetPhone].points = newPoints; }
+        renderCustomersList(); renderRegistrationsList(); showToast('✅ تم حفظ التعديلات','success'); closeEditCustModal();
+    }).catch(err=>{ showToast('❌ خطأ في الحفظ','error'); });
 }
 
-function openSuspendModal(phone, name){
-    suspendTargetPhone = phone;
-    $id('suspendSub').innerText = `${name} - ${phone}`;
-    $id('suspendReasonInput').value = '';
-    $id('suspendOverlay').classList.add('show');
-    $id('suspendModal').classList.add('show');
-}
-function closeSuspendModal(){
-    $id('suspendOverlay').classList.remove('show');
-    $id('suspendModal').classList.remove('show');
-    suspendTargetPhone = null;
-}
+function openSuspendModal(phone, name){ suspendTargetPhone = phone; $id('suspendSub').innerText = `${name} - ${phone}`; $id('suspendReasonInput').value = ''; $id('suspendOverlay').classList.add('show'); $id('suspendModal').classList.add('show'); }
+function closeSuspendModal(){ $id('suspendOverlay').classList.remove('show'); $id('suspendModal').classList.remove('show'); suspendTargetPhone = null; }
 function confirmSuspend(){
     if(!suspendTargetPhone) return;
     const reason = $id('suspendReasonInput').value.trim() || 'بدون سبب';
-    db2.ref('customers/'+suspendTargetPhone).update({
-        isSuspended: true,
-        suspendedAt: Date.now(),
-        suspendReason: reason
-    }).then(()=>{
-        showToast(`⏸️ تم تعليق ${suspendTargetPhone}`,'success');
-        closeSuspendModal();
-    }).catch(()=>showToast('خطأ في التعليق','error'));
+    db2.ref('customers/'+suspendTargetPhone).update({ isSuspended: true, suspendedAt: Date.now(), suspendReason: reason })
+    .then(()=>{ showToast(`⏸️ تم تعليق ${suspendTargetPhone}`,'success'); closeSuspendModal(); })
+    .catch(()=>showToast('خطأ في التعليق','error'));
 }
 function unsuspendCustomer(phone){
     showConfirm('fa-play','فك التعليق',`متأكد من فك تعليق <b>${phone}</b>؟`,()=>{
-        db2.ref('customers/'+phone).update({ isSuspended: false, unsuspendedAt: Date.now() })
-            .then(()=>showToast('✅ تم فك التعليق','success'));
+        db2.ref('customers/'+phone).update({ isSuspended: false, unsuspendedAt: Date.now() }).then(()=>showToast('✅ تم فك التعليق','success'));
     });
 }
 
-function openForceLogoutModal(phone, name){
-    forceLogoutTargetPhone = phone;
-    $id('forceLogoutSub').innerText = `${name} - ${phone}`;
-    $id('forceLogoutMsgInput').value = '';
-    $id('forceLogoutOverlay').classList.add('show');
-    $id('forceLogoutModal').classList.add('show');
-}
-function closeForceLogoutModal(){
-    $id('forceLogoutOverlay').classList.remove('show');
-    $id('forceLogoutModal').classList.remove('show');
-    forceLogoutTargetPhone = null;
-}
+function openForceLogoutModal(phone, name){ forceLogoutTargetPhone = phone; $id('forceLogoutSub').innerText = `${name} - ${phone}`; $id('forceLogoutMsgInput').value = ''; $id('forceLogoutOverlay').classList.add('show'); $id('forceLogoutModal').classList.add('show'); }
+function closeForceLogoutModal(){ $id('forceLogoutOverlay').classList.remove('show'); $id('forceLogoutModal').classList.remove('show'); forceLogoutTargetPhone = null; }
 function confirmForceLogout(){
     if(!forceLogoutTargetPhone) return;
     const msg = $id('forceLogoutMsgInput').value.trim() || 'تم إنهاء الجلسة من الإدارة';
-    db2.ref('customers/'+forceLogoutTargetPhone).update({
-        forceLogout: true,
-        forceLogoutAt: Date.now(),
-        forceLogoutMessage: msg
-    }).then(()=>{
-        showToast('🔴 تم إرسال أمر الطرد — هيتم تنفيذه خلال ثواني','success');
-        closeForceLogoutModal();
-    }).catch(()=>showToast('خطأ','error'));
+    db2.ref('customers/'+forceLogoutTargetPhone).update({ forceLogout: true, forceLogoutAt: Date.now(), forceLogoutMessage: msg })
+    .then(()=>{ showToast('🔴 تم إرسال أمر الطرد — هيتم تنفيذه خلال ثواني','success'); closeForceLogoutModal(); })
+    .catch(()=>showToast('خطأ','error'));
 }
 
-function openNotifModal(phone, name){
-    notifTargetPhone = phone;
-    $id('notifSub').innerText = `${name} - ${phone}`;
-    $id('notifTitleInput').value = '';
-    $id('notifBodyInput').value = '';
-    $id('notifTypeSelect').value = 'info';
-    $id('notifOverlay').classList.add('show');
-    $id('notifModal').classList.add('show');
-}
-function closeNotifModal(){
-    $id('notifOverlay').classList.remove('show');
-    $id('notifModal').classList.remove('show');
-    notifTargetPhone = null;
-}
+function openNotifModal(phone, name){ notifTargetPhone = phone; $id('notifSub').innerText = `${name} - ${phone}`; $id('notifTitleInput').value = ''; $id('notifBodyInput').value = ''; $id('notifTypeSelect').value = 'info'; $id('notifOverlay').classList.add('show'); $id('notifModal').classList.add('show'); }
+function closeNotifModal(){ $id('notifOverlay').classList.remove('show'); $id('notifModal').classList.remove('show'); notifTargetPhone = null; }
 function confirmSendNotification(){
     if(!notifTargetPhone) return;
     const title = $id('notifTitleInput').value.trim();
     const body = $id('notifBodyInput').value.trim();
     const type = $id('notifTypeSelect').value;
     if(!title || !body){ showToast('اكتب العنوان والرسالة','error'); return; }
-    db.ref('user_notifications/'+notifTargetPhone).push({
-        title, body, type,
-        sentAt: Date.now(),
-        read: false
-    }).then(()=>{
-        showToast('✅ تم إرسال الإشعار','success');
-        closeNotifModal();
-    }).catch(()=>showToast('خطأ في الإرسال','error'));
+    db.ref('user_notifications/'+notifTargetPhone).push({ title, body, type, sentAt: Date.now(), read: false })
+    .then(()=>{ showToast('✅ تم إرسال الإشعار','success'); closeNotifModal(); })
+    .catch(()=>showToast('خطأ في الإرسال','error'));
 }
 
 function deleteCustomerCompletely(phone, name){
-    showConfirm('fa-trash-alt','حذف العميل نهائياً',
-        `⚠️ هيتم حذف <b>${name}</b> نهائياً من:<br>• العملاء<br>• المستخدمين المعتمدين<br>• النقاط<br>• التسجيلات<br>• الإشعارات<br>• سجل المكافآت<br><br>هل أنت متأكد؟`,
-        ()=>{
-            const clean = phone.replace(/\D/g,'');
-            const promises = [
-                db2.ref('customers/'+phone).remove(),
-                db2.ref('approved_users/'+phone).remove(),
-                db.ref('users_points/'+clean).remove(),
-                db.ref('user_notifications/'+phone).remove(),
-                db.ref('users_challenges/'+clean).remove(),
-                db.ref('rewards_history/'+clean).remove()
-            ];
-            db.ref('pending_registrations').orderByChild('phone').equalTo(phone).once('value').then(snap=>{
-                snap.forEach(c=>{
-                    promises.push(db.ref('pending_registrations/'+c.key).remove());
-                });
-                return Promise.all(promises);
-            }).then(()=>{
-                showToast('🗑️ تم حذف العميل نهائياً','success');
-            }).catch(err=>{
-                console.error(err);
-                showToast('❌ خطأ في الحذف','error');
-            });
-        }
-    );
+    showConfirm('fa-trash-alt','حذف العميل نهائياً',`⚠️ هيتم حذف <b>${name}</b> نهائياً من:<br>• العملاء<br>• المستخدمين المعتمدين<br>• النقاط<br>• التسجيلات<br>• الإشعارات<br>• سجل المكافآت<br><br>هل أنت متأكد؟`,()=>{
+        const clean = phone.replace(/\D/g,'');
+        const promises = [db2.ref('customers/'+phone).remove(), db2.ref('approved_users/'+phone).remove(), db.ref('users_points/'+clean).remove(), db.ref('user_notifications/'+phone).remove(), db.ref('users_challenges/'+clean).remove(), db.ref('rewards_history/'+clean).remove()];
+        db.ref('pending_registrations').orderByChild('phone').equalTo(phone).once('value').then(snap=>{
+            snap.forEach(c=>{ promises.push(db.ref('pending_registrations/'+c.key).remove()); });
+            return Promise.all(promises);
+        }).then(()=>{ showToast('🗑️ تم حذف العميل نهائياً','success'); })
+        .catch(err=>{ showToast('❌ خطأ في الحذف','error'); });
+    });
 }
 
 function startAutoApprovalLoop(){
@@ -2193,48 +1748,24 @@ function checkAutoApproval(){
         const data = snap.val();
         const enabled = data ? (data.enabled === true) : isAutoApproveEnabled();
         const minutes = data ? (Number(data.minutes) || 5) : getAutoApproveMinutes();
-
         if(!enabled) return;
-
         const waitMs = minutes * 60 * 1000;
         const now = Date.now();
-
         Object.values(registrationsCache || {}).forEach(r=>{
             if(!r || r.status !== 'pending') return;
             const elapsed = now - (r.requestedAt || 0);
             if(elapsed < waitMs) return;
             const clean = (r.phone||'').replace(/\D/g,'');
-            if(blacklistCache[clean]){
-                db.ref('pending_registrations/'+r.id).update({ status:'banned', bannedAt: now });
-                return;
-            }
-            db.ref('pending_registrations/'+r.id).update({
-                status: 'approved',
-                approvedAt: now,
-                approvedBy: 'auto_approval',
-                autoApproved: true
-            }).then(()=>{
+            if(blacklistCache[clean]){ db.ref('pending_registrations/'+r.id).update({ status:'banned', bannedAt: now }); return; }
+            db.ref('pending_registrations/'+r.id).update({ status: 'approved', approvedAt: now, approvedBy: 'auto_approval', autoApproved: true })
+            .then(()=>{
                 return Promise.all([
-                    db2.ref('approved_users/'+clean).update({
-                        name: r.name, phone: r.phone, area: r.area,
-                        address: r.address || '',
-                        approvedAt: now, source: 'auto_approval'
-                    }),
-                    db2.ref('customers/'+clean).update({
-                        name: r.name, phone: r.phone, area: r.area,
-                        address: r.address || '',
-                        registeredAt: now, points: 0
-                    })
+                    db2.ref('approved_users/'+clean).update({ name: r.name, phone: r.phone, area: r.area, address: r.address || '', approvedAt: now, source: 'auto_approval' }),
+                    db2.ref('customers/'+clean).update({ name: r.name, phone: r.phone, area: r.area, address: r.address || '', registeredAt: now, points: 0 })
                 ]);
-            }).then(()=>{
-                showToast(`⚡ موافقة تلقائية: ${r.name}`, 'success');
-            }).catch(err=>{
-                console.error('Auto approval error:', err);
-            });
+            }).then(()=>{ showToast(`⚡ موافقة تلقائية: ${r.name}`, 'success'); }).catch(err=>{});
         });
-    }).catch(err=>{
-        console.error('checkAutoApproval error:', err);
-    });
+    }).catch(err=>{});
 }
 
 function startTimerRefreshLoop(){
@@ -2261,23 +1792,17 @@ const pageTitles = {
     blacklist:     { icon:'fa-user-slash', title:'قائمة الحظر' },
     stats:         { icon:'fa-chart-pie', title:'الإحصائيات' },
     areas:         { icon:'fa-map-marked-alt', title:'المناطق' },
-    download:      { icon:'fa-cloud-download-alt', title:'صفحة تحميل التطبيق' },
+    download:      { icon:'fa-cloud-download-alt', title:'إعدادات صفحة التحميل' },
     settings:      { icon:'fa-cog', title:'الإعدادات' }
 };
 
 function switchPage(page){
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-    const p = $id('page-'+page);
-    if(p) p.classList.add('active');
-    const n = document.querySelector(`.nav-item[data-page="${page}"]`);
-    if(n) n.classList.add('active');
-    const info = pageTitles[page];
-    if(info) $id('pageTitle').innerHTML = `<i class="fas ${info.icon}"></i> ${info.title}`;
-    if(window.innerWidth <= 900){
-        $id('sidebar').classList.remove('open');
-        $id('sidebarOverlay').classList.remove('show');
-    }
+    const p = $id('page-'+page); if(p) p.classList.add('active');
+    const n = document.querySelector(`.nav-item[data-page="${page}"]`); if(n) n.classList.add('active');
+    const info = pageTitles[page]; if(info) $id('pageTitle').innerHTML = `<i class="fas ${info.icon}"></i> ${info.title}`;
+    if(window.innerWidth <= 900){ $id('sidebar').classList.remove('open'); $id('sidebarOverlay').classList.remove('show'); }
     if(page === 'registrations'){ renderRegistrationsList(); updateStats(); renderAreaFilter(); }
     if(page === 'customers'){ renderCustomersList(); }
     if(page === 'blacklist'){ renderBlacklist(); }
@@ -2300,23 +1825,15 @@ function renderStats(){
     if($id('statsTotalApproved')) $id('statsTotalApproved').innerText = totalApproved;
     if($id('statsTotalBanned')) $id('statsTotalBanned').innerText = totalBanned;
     if($id('statsTotalSuspended')) $id('statsTotalSuspended').innerText = totalSuspended;
-    renderStatsByArea();
-    renderStatsRecent();
+    renderStatsByArea(); renderStatsRecent();
 }
 
 function renderStatsByArea(){
     const c = $id('statsByAreaContainer'); if(!c) return;
     const byArea = {};
-    Object.values(customersCache || {}).forEach(cust=>{
-        if(!cust) return;
-        const area = cust.area || 'غير محدد';
-        byArea[area] = (byArea[area] || 0) + 1;
-    });
+    Object.values(customersCache || {}).forEach(cust=>{ if(!cust) return; const area = cust.area || 'غير محدد'; byArea[area] = (byArea[area] || 0) + 1; });
     const areas = Object.keys(byArea).sort((a,b)=>byArea[b] - byArea[a]);
-    if(areas.length === 0){
-        c.innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i><p>لا توجد بيانات</p></div>';
-        return;
-    }
+    if(areas.length === 0){ c.innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i><p>لا توجد بيانات</p></div>'; return; }
     const maxCount = Math.max(...Object.values(byArea));
     let html = '';
     areas.forEach(area=>{
@@ -2324,15 +1841,7 @@ function renderStatsByArea(){
         const percent = (count / maxCount) * 100;
         const colors = ['#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#a855f7'];
         const color = colors[areas.indexOf(area) % colors.length];
-        html += `<div style="margin-bottom:14px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                <div style="font-size:13px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px"><i class="fas fa-map-marker-alt" style="color:${color}"></i> ${area}</div>
-                <div style="font-size:14px;font-weight:900;color:${color}">${count} عميل</div>
-            </div>
-            <div style="height:10px;background:rgba(0,0,0,.4);border-radius:10px;overflow:hidden">
-                <div style="height:100%;width:${percent}%;background:linear-gradient(90deg,${color},${color}cc);border-radius:10px;transition:width .6s"></div>
-            </div>
-        </div>`;
+        html += `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:13px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px"><i class="fas fa-map-marker-alt" style="color:${color}"></i> ${area}</div><div style="font-size:14px;font-weight:900;color:${color}">${count} عميل</div></div><div style="height:10px;background:rgba(0,0,0,.4);border-radius:10px;overflow:hidden"><div style="height:100%;width:${percent}%;background:linear-gradient(90deg,${color},${color}cc);border-radius:10px;transition:width .6s"></div></div></div>`;
     });
     c.innerHTML = html;
 }
@@ -2342,29 +1851,13 @@ function renderStatsRecent(){
     const all = Object.values(registrationsCache || {}).filter(r=>r);
     all.sort((a,b)=>(b.requestedAt||0) - (a.requestedAt||0));
     const recent = all.slice(0, 10);
-    if(recent.length === 0){
-        c.innerHTML = '<div class="empty-state"><i class="fas fa-clock"></i><p>لا توجد تسجيلات</p></div>';
-        return;
-    }
-    const statusMap = {
-        'pending':  { text:'معلق', color:'#fbbf24' },
-        'approved': { text:'موافق', color:'#34d399' },
-        'rejected': { text:'مرفوض', color:'#fca5a5' },
-        'banned':   { text:'محظور', color:'#cbd5e1' },
-        'expired':  { text:'منتهي', color:'#94a3b8' }
-    };
+    if(recent.length === 0){ c.innerHTML = '<div class="empty-state"><i class="fas fa-clock"></i><p>لا توجد تسجيلات</p></div>'; return; }
+    const statusMap = { 'pending': { text:'معلق', color:'#fbbf24' }, 'approved': { text:'موافق', color:'#34d399' }, 'rejected': { text:'مرفوض', color:'#fca5a5' }, 'banned': { text:'محظور', color:'#cbd5e1' }, 'expired': { text:'منتهي', color:'#94a3b8' } };
     let html = '';
     recent.forEach(r=>{
         const s = statusMap[r.status] || statusMap.pending;
         const date = r.requestedAt ? new Date(r.requestedAt).toLocaleString('ar-EG', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : '';
-        html += `<div style="background:rgba(10,15,28,.5);border:1px solid var(--glass-border);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">
-            <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:900;color:#fff">${r.name||'بدون اسم'}</div>
-                <div style="font-size:11.5px;color:#22d3ee;direction:ltr;text-align:right">${r.phone||'-'}</div>
-                <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px">📍 ${r.area||'-'} • 🕐 ${date}</div>
-            </div>
-            <span style="padding:4px 10px;border-radius:10px;font-size:10.5px;font-weight:900;background:${s.color}22;color:${s.color};border:1px solid ${s.color}55">${s.text}</span>
-        </div>`;
+        html += `<div style="background:rgba(10,15,28,.5);border:1px solid var(--glass-border);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;color:#fff">${r.name||'بدون اسم'}</div><div style="font-size:11.5px;color:#22d3ee;direction:ltr;text-align:right">${r.phone||'-'}</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:3px">📍 ${r.area||'-'} • 🕐 ${date}</div></div><span style="padding:4px 10px;border-radius:10px;font-size:10.5px;font-weight:900;background:${s.color}22;color:${s.color};border:1px solid ${s.color}55">${s.text}</span></div>`;
     });
     c.innerHTML = html;
 }
@@ -2379,11 +1872,7 @@ function showLoadingState(){
 }
 
 function initializeDashboard(){
-    console.log('🚀 بدء تحميل لوحة التحكم...');
-    showLoadingState();
-    updateConnectionIndicator(false);
-    initApp();
-    switchPage('registrations');
+    showLoadingState(); updateConnectionIndicator(false); initApp(); switchPage('registrations');
     setTimeout(()=>{
         const totalPending = Object.values(registrationsCache || {}).filter(r=>r && r.status==='pending').length;
         if(totalPending > 0){ showToast(`📬 عندك ${totalPending} طلب في الانتظار`, 'info'); }
@@ -2391,32 +1880,17 @@ function initializeDashboard(){
     }, 2000);
 }
 
-db.ref('.info/connected').on('value', snap=>{
-    const connected = snap.val() === true;
-    updateConnectionIndicator(connected);
-});
+db.ref('.info/connected').on('value', snap=>{ updateConnectionIndicator(snap.val() === true); });
 
 document.addEventListener('keydown', (e)=>{
     if((e.ctrlKey || e.metaKey) && e.key === 'k'){
         e.preventDefault();
         const searchInput = $id('regSearchInput');
-        if(searchInput){
-            switchPage('registrations');
-            searchInput.focus();
-            searchInput.select();
-        }
+        if(searchInput){ switchPage('registrations'); searchInput.focus(); searchInput.select(); }
     }
     if(e.key === 'Escape'){
-        closeConfirm();
-        closeRejectModal();
-        closeBanModal();
-        closePointsModal();
-        closeEditCustModal();
-        closeSuspendModal();
-        closeForceLogoutModal();
-        closeNotifModal();
-        closeAreaSelectModal();
-        closeCustomerDetails();
+        closeConfirm(); closeRejectModal(); closeBanModal(); closePointsModal(); closeEditCustModal();
+        closeSuspendModal(); closeForceLogoutModal(); closeNotifModal(); closeAreaSelectModal(); closeCustomerDetails();
     }
 });
 
@@ -2432,9 +1906,7 @@ if(document.readyState === 'loading'){
 function cleanupOldRegistrations(){
     const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
     Object.values(registrationsCache || {}).forEach(r=>{
-        if(r && r.status === 'rejected' && (r.rejectedAt||0) < thirtyDaysAgo){
-            db.ref('pending_registrations/'+r.id).remove();
-        }
+        if(r && r.status === 'rejected' && (r.rejectedAt||0) < thirtyDaysAgo){ db.ref('pending_registrations/'+r.id).remove(); }
     });
 }
 setInterval(cleanupOldRegistrations, 24 * 60 * 60 * 1000);
