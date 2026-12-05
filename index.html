@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>لوحة تحكم مشوارك | الأدمن</title>
+<title>TEER | لوحة التحكم</title>
 <meta name="theme-color" content="#8b5cf6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="مشوارك أدمن">
+<meta name="apple-mobile-web-app-title" content="TEER">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="./logo.png">
-<link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.webp">
+<link rel="icon" type="image/webp" href="./logo.webp">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -224,11 +224,38 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
     .reg-actions button,.reg-actions a{min-width:70px;font-size:10.5px;padding:8px 8px}
     .customer-stats-grid{grid-template-columns:repeat(2,1fr)}
 }
+body.light-theme{
+    --bg-deep:#f1f5f9;--bg-card:rgba(255,255,255,.92);--glass-border:rgba(15,23,42,.12);
+    --text-main:#0f172a;--text-soft:#334155;--text-muted:#475569;--text-dim:#64748b;
+    background:radial-gradient(circle at 15% 15%,rgba(139,92,246,.08) 0,transparent 45%),radial-gradient(circle at 85% 85%,rgba(6,182,212,.08) 0,transparent 45%),#f1f5f9;
+    color:var(--text-main)
+}
+body.light-theme .sidebar{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(241,245,249,.98))}
+body.light-theme .sidebar-title,body.light-theme .topbar h1,body.light-theme .card-title,
+body.light-theme .stat-value,body.light-theme .reg-name,body.light-theme .customer-section-title,
+body.light-theme .customer-details-name{color:#0f172a}
+body.light-theme .nav-item:hover{background:rgba(139,92,246,.1);color:#4c1d95}
+body.light-theme .nav-item.active{color:#4c1d95}
+body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fff;color:#0f172a}
+body.light-theme select option{background:#fff;color:#0f172a}
+body.light-theme label.field-label,body.light-theme .toggle-label{color:#334155}
+body.light-theme .toggle-row,body.light-theme .reg-card,body.light-theme .tabs-bar,
+body.light-theme .social-preview-box,body.light-theme .area-select-item,
+body.light-theme .customer-order-item,body.light-theme .customer-reward-item{background:rgba(255,255,255,.72)}
+body.light-theme .reg-card:hover{background:#fff}
+body.light-theme .center-modal{background:linear-gradient(160deg,rgba(255,255,255,.99),#f1f5f9)}
+body.light-theme .center-modal-title,body.light-theme #confirmTitle{color:#0f172a}
+body.light-theme .center-modal-close{color:#475569;background:rgba(15,23,42,.06)}
+body.light-theme .customer-details-header{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(6,182,212,.06))}
+body.light-theme .customer-reward-sub,body.light-theme .customer-reward-date{color:#475569}
+body.light-theme .toast{background:linear-gradient(135deg,rgba(255,255,255,.99),rgba(241,245,249,.99));color:#0f172a}
+.theme-toggle{background:var(--bg-card);border:1px solid var(--glass-border);color:var(--text-main);padding:9px 13px;border-radius:10px;font:700 12px 'Cairo',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.2s}
+.theme-toggle:hover{border-color:var(--primary);transform:translateY(-1px)}
 </style>
 </head>
 <body><div class="install-banner-top" id="installBanner">
     <div class="install-banner-inner">
-        <img src="./logo.png" alt="مشوارك" class="install-banner-icon">
+        <img src="./logo.webp" alt="TEER" class="install-banner-icon">
         <div class="install-banner-text">
             <div class="install-banner-title">📱 ثبّت لوحة التحكم</div>
             <div class="install-banner-sub">افتحها بضغطة واحدة من الشاشة</div>
@@ -243,8 +270,8 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
 <div class="app-layout">
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-        <img src="./logo.png" alt="مشوارك" class="sidebar-logo-img" onerror="this.style.background='linear-gradient(135deg,#8b5cf6,#06b6d4)';this.src='';this.alt='م'">
-        <div class="sidebar-title">مشوارك أدمن<small>لوحة التحكم</small></div>
+        <img src="./logo.webp" alt="TEER" class="sidebar-logo-img" onerror="this.style.background='linear-gradient(135deg,#8b5cf6,#06b6d4)';this.src='';this.alt='T'">
+        <div class="sidebar-title">TEER<small>لوحة التحكم</small></div>
     </div>
     <nav class="sidebar-nav">
         <div class="nav-section-title">📋 التسجيلات</div>
@@ -274,10 +301,10 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
             <i class="fas fa-cog"></i><span>الإعدادات</span>
         </div>
         <div class="nav-section-title">🔗 روابط سريعة</div>
-        <a href="https://11xo.github.io/Meshwark/" target="_blank" class="nav-item" style="text-decoration:none;background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(6,182,212,.1));border:1px solid rgba(16,185,129,.3);color:#34d399">
+        <a href="https://11xo.github.io/TEER/" target="_blank" rel="noopener noreferrer" class="nav-item" style="text-decoration:none;background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(6,182,212,.1));border:1px solid rgba(16,185,129,.3);color:#34d399">
             <i class="fas fa-mobile-alt"></i><span>📱 تطبيق العميل</span>
         </a>
-        <a href="https://11xo.github.io/Meshwark/download/" target="_blank" class="nav-item" style="text-decoration:none;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(6,182,212,.1));border:1px solid rgba(139,92,246,.3);color:#a78bfa">
+        <a href="https://11xo.github.io/DOWNLOAD-TEER/" target="_blank" rel="noopener noreferrer" class="nav-item" style="text-decoration:none;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(6,182,212,.1));border:1px solid rgba(139,92,246,.3);color:#a78bfa">
             <i class="fas fa-download"></i><span>📥 صفحة التحميل</span>
         </a>
     </nav>
@@ -290,7 +317,8 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <h1 id="pageTitle"><i class="fas fa-user-check"></i> طلبات التسجيل</h1>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <a href="https://11xo.github.io/Meshwark/" target="_blank" class="app-link-btn">
+        <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="التبديل إلى الوضع النهاري" aria-pressed="false"><i class="fas fa-sun"></i><span>نهاري</span></button>
+        <a href="https://11xo.github.io/TEER/" target="_blank" rel="noopener noreferrer" class="app-link-btn">
             <i class="fas fa-mobile-alt"></i> تطبيق العميل
         </a>
         <span id="liveIndicator" style="background:rgba(245,158,11,.15);color:#fbbf24;padding:8px 15px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid rgba(245,158,11,.3)">
@@ -411,10 +439,6 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
             <label class="switch"><input type="checkbox" id="dlShowAndroid"><span class="slider-sw"></span></label>
         </div>
         <div class="toggle-row">
-            <div class="toggle-label"><div>زر تحميل الأيفون</div><small>يقرأ ملف الأيفون المحدد تحت</small></div>
-            <label class="switch"><input type="checkbox" id="dlShowIOS"><span class="slider-sw"></span></label>
-        </div>
-        <div class="toggle-row">
             <div class="toggle-label"><div>زر فتح التطبيق</div><small>فتح PWA مباشرة</small></div>
             <label class="switch"><input type="checkbox" id="dlShowOpenApp"><span class="slider-sw"></span></label>
         </div>
@@ -434,15 +458,9 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
         <div class="card-subtitle">اكتب مسار ملف التحميل لكل نظام — لو الملف جنب صفحة التحميل اكتب اسمه بس</div>
 
         <label class="field-label">🤖 ملف الأندرويد (APK أو ZIP)</label>
-        <input type="text" id="dlAndroidUrl" placeholder="meshwark.zip" dir="ltr">
+        <input type="text" id="dlAndroidUrl" placeholder="teer.zip" dir="ltr">
         <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px">
-            مثال: <b>meshwark.zip</b> — الملف لازم يكون في نفس مجلد صفحة التحميل
-        </div>
-
-        <label class="field-label">🍎 ملف الأيفون (IPA أو ZIP)</label>
-        <input type="text" id="dlIosUrl" placeholder="meshwark-ios.zip" dir="ltr">
-        <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px">
-            الملف هيتحمّل مباشرة — نفس الطريقة
+            مثال: <b>teer.zip</b> — الملف لازم يكون في نفس مجلد صفحة التحميل
         </div>
 
         <label class="field-label">💬 رقم الواتساب اللي يظهر للعميل</label>
@@ -461,7 +479,7 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
     <div class="card">
         <div class="card-title"><i class="fas fa-external-link-alt"></i> معاينة الصفحة</div>
         <div class="card-subtitle">اضغط لفتح صفحة التحميل في تاب جديد</div>
-        <a href="https://11xo.github.io/Meshwark/download/" target="_blank" class="app-link-btn" style="width:100%;justify-content:center;padding:14px;font-size:14px">
+        <a href="https://11xo.github.io/DOWNLOAD-TEER/" target="_blank" rel="noopener noreferrer" class="app-link-btn" style="width:100%;justify-content:center;padding:14px;font-size:14px">
             <i class="fas fa-download"></i> فتح صفحة التحميل
         </a>
     </div>
@@ -557,18 +575,18 @@ input:checked + .slider-sw:before{transform:translateX(22px)}
     <div class="card">
         <div class="card-title"><i class="fas fa-mobile-alt"></i> تطبيق العميل</div>
         <div class="card-subtitle">افتح تطبيق العميل من هنا مباشرة</div>
-        <a href="https://11xo.github.io/Meshwark/" target="_blank" class="app-link-btn" style="width:100%;justify-content:center;padding:14px;font-size:14px">
-            <i class="fas fa-external-link-alt"></i> فتح https://11xo.github.io/Meshwark/
+        <a href="https://11xo.github.io/TEER/" target="_blank" rel="noopener noreferrer" class="app-link-btn" style="width:100%;justify-content:center;padding:14px;font-size:14px">
+            <i class="fas fa-external-link-alt"></i> فتح تطبيق العميل
         </a>
     </div>
     <div class="card">
         <div class="card-title"><i class="fas fa-info-circle"></i> معلومات</div>
         <div style="font-size:12.5px;color:#cbd5e1;line-height:2">
-            <div>📱 <b>التطبيق:</b> مشوارك أدمن</div>
+            <div>📱 <b>التطبيق:</b> TEER</div>
             <div>🔢 <b>الإصدار:</b> 5.1 (روابط ملفات قابلة للتعديل)</div>
-            <div>💾 <b>قاعدة البيانات:</b> Firebase (family + meshwark)</div>
-            <div>🔗 <b>تطبيق الزبون:</b> <a href="https://11xo.github.io/Meshwark/" target="_blank" style="color:#22d3ee;font-weight:900">https://11xo.github.io/Meshwark/</a></div>
-            <div>📥 <b>صفحة التحميل:</b> <a href="https://11xo.github.io/Meshwark/download/" target="_blank" style="color:#a78bfa;font-weight:900">https://11xo.github.io/Meshwark/download/</a></div>
+            <div>💾 <b>قاعدة البيانات:</b> Firebase</div>
+            <div>🔗 <b>تطبيق الزبون:</b> <a href="https://11xo.github.io/TEER/" target="_blank" rel="noopener noreferrer" style="color:#22d3ee;font-weight:900">https://11xo.github.io/TEER/</a></div>
+            <div>📥 <b>صفحة التحميل:</b> <a href="https://11xo.github.io/DOWNLOAD-TEER/" target="_blank" rel="noopener noreferrer" style="color:#a78bfa;font-weight:900">https://11xo.github.io/DOWNLOAD-TEER/</a></div>
         </div>
     </div>
 </div>
@@ -814,6 +832,26 @@ let currentSupportNumber = '01115699940';
 let autoApprovalConfig = { enabled: true, minutes: 5 };
 
 function $id(id){ return document.getElementById(id); }
+
+function applyTheme(theme, persist=true){
+    const isLight = theme === 'light';
+    document.body.classList.toggle('light-theme', isLight);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if(themeMeta) themeMeta.content = isLight ? '#f1f5f9' : '#090d16';
+    const button = $id('themeToggle');
+    if(button){
+        button.innerHTML = isLight
+            ? '<i class="fas fa-moon"></i><span>ليلي</span>'
+            : '<i class="fas fa-sun"></i><span>نهاري</span>';
+        button.setAttribute('aria-label', isLight ? 'التبديل إلى الوضع الليلي' : 'التبديل إلى الوضع النهاري');
+        button.setAttribute('aria-pressed', String(isLight));
+    }
+    if(persist) localStorage.setItem('teer-admin-theme', isLight ? 'light' : 'dark');
+}
+
+function toggleTheme(){
+    applyTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light');
+}
 
 /* ✅ حماية XSS */
 function esc(s){
@@ -1103,13 +1141,11 @@ function loadDownloadPageSettings(){
         const v = snap.val() || {};
         const setChk = (id, val)=>{ const el = $id(id); if(el) el.checked = val !== false; };
         setChk('dlShowAndroid', v.showAndroid);
-        setChk('dlShowIOS', v.showIOS);
         setChk('dlShowOpenApp', v.showOpenApp);
         setChk('dlShowWhatsapp', v.showWhatsapp);
         setChk('dlShowFacebook', v.showFacebook);
 
         if($id('dlAndroidUrl'))     $id('dlAndroidUrl').value     = v.androidUrl || '';
-        if($id('dlIosUrl'))         $id('dlIosUrl').value         = v.iosUrl || '';
         if($id('dlWhatsappNumber')) $id('dlWhatsappNumber').value = v.whatsappNumber || '';
         if($id('dlFacebookUrl'))    $id('dlFacebookUrl').value    = v.facebookUrl || '';
     });
@@ -1125,7 +1161,6 @@ function loadDownloadPageSettings(){
 
 function saveDownloadPageSettings(){
     const androidUrl     = ($id('dlAndroidUrl')?.value || '').trim();
-    const iosUrl         = ($id('dlIosUrl')?.value || '').trim();
     const whatsappNumber = ($id('dlWhatsappNumber')?.value || '').trim().replace(/\D/g,'');
     const facebookUrl    = ($id('dlFacebookUrl')?.value || '').trim();
 
@@ -1138,11 +1173,10 @@ function saveDownloadPageSettings(){
 
     const payload = {
         showAndroid:    $id('dlShowAndroid')?.checked ?? true,
-        showIOS:        $id('dlShowIOS')?.checked ?? true,
         showOpenApp:    $id('dlShowOpenApp')?.checked ?? true,
         showWhatsapp:   $id('dlShowWhatsapp')?.checked ?? true,
         showFacebook:   $id('dlShowFacebook')?.checked ?? true,
-        androidUrl, iosUrl, whatsappNumber, facebookUrl,
+        androidUrl, whatsappNumber, facebookUrl,
         updatedAt: Date.now()
     };
 
@@ -2121,6 +2155,7 @@ document.addEventListener('keydown', (e)=>{
 window.addEventListener('error', e=> console.error('Global error:', e.message));
 window.addEventListener('unhandledrejection', e=> console.error('Unhandled promise:', e.reason));
 
+applyTheme(localStorage.getItem('teer-admin-theme') === 'light' ? 'light' : 'dark', false);
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeDashboard);
 else initializeDashboard();
 

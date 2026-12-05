@@ -1,8 +1,8 @@
-const CACHE_NAME = 'mishwarak-admin-v1';
+const CACHE_NAME = 'teer-admin-v4';
 const ASSETS = [
     './',
     './index.html',
-    './logo.png',
+    './logo.webp',
     './manifest.json'
 ];
 
