@@ -763,7 +763,7 @@ body.light-theme .reg-type-chip{background:rgba(255,255,255,.85);color:#334155}
     </div>
     <div class="center-modal-body">
         <label class="field-label">⭐ النقاط الجديدة</label>
-        <input type="number" id="newPointsInput" min="0" placeholder="0">
+        <input type="number" id="newPointsInput" min="0" max="1000000000" placeholder="0">
         <div style="display:flex;gap:8px;margin-top:8px">
             <button class="btn btn-sm" style="flex:1;background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)" onclick="addPoints(50)">+50</button>
             <button class="btn btn-sm" style="flex:1;background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)" onclick="addPoints(100)">+100</button>
@@ -791,7 +791,7 @@ body.light-theme .reg-type-chip{background:rgba(255,255,255,.85);color:#334155}
         <label class="field-label">🏠 العنوان</label>
         <textarea id="editCustAddress" rows="2"></textarea>
         <label class="field-label">⭐ النقاط</label>
-        <input type="number" id="editCustPoints" min="0">
+        <input type="number" id="editCustPoints" min="0" max="1000000000">
         <button class="btn btn-success" style="width:100%;margin-top:15px" onclick="saveCustomerEdit()"><i class="fas fa-save"></i> حفظ التعديلات</button>
     </div>
 </div>
@@ -1964,11 +1964,12 @@ function approveRegistration(id){
 function completeApproval(id, area){
     const reg = registrationsCache[id]; if(!reg) return;
     const clean = (reg.phone||'').replace(/\D/g,'');
-    db.ref('pending_registrations/'+id).update({ status:'approved', area, approvedAt: Date.now(), approvedBy:'admin' })
-    .then(()=> Promise.all([
-        db2.ref('approved_users/'+clean).update({ name: reg.name, phone: reg.phone, area, address: reg.address || '', approvedAt: Date.now(), source:'admin' }),
-        db2.ref('customers/'+clean).update({ name: reg.name, phone: reg.phone, area, address: reg.address || '', registeredAt: Date.now(), points: 0 })
-    ]))
+    const now = Date.now();
+    Promise.all([
+        db2.ref('approved_users/'+clean).update({ name: reg.name, phone: reg.phone, area, address: reg.address || '', approvedAt: now, source:'admin' }),
+        db2.ref('customers/'+clean).update({ name: reg.name, phone: reg.phone, area, address: reg.address || '', registeredAt: now, points: 0 })
+    ])
+    .then(()=> db.ref('pending_registrations/'+id).update({ status:'approved', area, approvedAt: now, approvedBy:'admin' }))
     .then(()=> showToast(`✅ تمت الموافقة على ${reg.name}`,'success'))
     .catch(()=> showToast('❌ خطأ في الموافقة','error'));
 }
@@ -2348,7 +2349,11 @@ function addPoints(delta){
 }
 function confirmPointsEdit(){
     if(!pointsTargetPhone) return;
-    const newPoints = Number($id('newPointsInput').value) || 0;
+    const newPoints = Number($id('newPointsInput').value);
+    if(!Number.isFinite(newPoints) || newPoints < 0 || newPoints > 1000000000){
+        showToast('النقاط لازم تكون بين 0 و 1,000,000,000','error');
+        return;
+    }
     const clean = pointsTargetPhone.replace(/\D/g,'');
     Promise.all([
         db2.ref('customers/'+pointsTargetPhone+'/points').set(newPoints),
@@ -2378,8 +2383,12 @@ function saveCustomerEdit(){
     if(!editCustTargetPhone) return;
     const newName = $id('editCustName').value.trim();
     const newAddress = $id('editCustAddress').value.trim();
-    const newPoints = Number($id('editCustPoints').value) || 0;
+    const newPoints = Number($id('editCustPoints').value);
     if(!newName){ showToast('اكتب الاسم','error'); return; }
+    if(!Number.isFinite(newPoints) || newPoints < 0 || newPoints > 1000000000){
+        showToast('النقاط لازم تكون بين 0 و 1,000,000,000','error');
+        return;
+    }
     const clean = editCustTargetPhone.replace(/\D/g,'');
     const promises = [
         db2.ref('customers/'+editCustTargetPhone).update({ name: newName, address: newAddress, points: newPoints }),
