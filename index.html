@@ -311,6 +311,9 @@ body.light-theme .reg-type-chip{background:rgba(255,255,255,.85);color:#334155}
         <div class="nav-item" data-page="customers" onclick="switchPage('customers')">
             <i class="fas fa-users"></i><span>العملاء المعتمدين</span>
         </div>
+        <div class="nav-item" data-page="notifications" onclick="switchPage('notifications')">
+            <i class="fas fa-bullhorn"></i><span>إرسال إشعارات</span>
+        </div>
         <div class="nav-item" data-page="blacklist" onclick="switchPage('blacklist')">
             <i class="fas fa-user-slash"></i><span>قائمة الحظر</span>
         </div>
@@ -420,11 +423,66 @@ body.light-theme .reg-type-chip{background:rgba(255,255,255,.85);color:#334155}
     <div class="card">
         <div class="card-title"><i class="fas fa-users"></i> العملاء المعتمدين</div>
         <div class="card-subtitle">كل اللي تمت الموافقة عليهم — اضغط على الاسم لعرض كل التفاصيل</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button type="button" class="btn btn-primary" style="flex:1;min-width:170px;background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="openBroadcastPage('all')"><i class="fas fa-globe"></i> 🌐 إشعار لكل العملاء</button>
+            <button type="button" class="btn btn-primary" style="flex:1;min-width:170px;background:linear-gradient(135deg,#8b5cf6,#7c3aed)" onclick="openBroadcastPage('area')"><i class="fas fa-map-marker-alt"></i> 📍 إشعار حسب المنطقة</button>
+        </div>
         <div style="margin-bottom:14px">
             <input type="text" id="custSearchInput" placeholder="🔍 ابحث بالاسم أو الرقم..." oninput="renderCustomersList()">
         </div>
         <div id="customersListContainer">
             <div class="empty-state"><i class="fas fa-users"></i><p>لا يوجد عملاء</p></div>
+        </div>
+    </div>
+</div>
+
+<div class="page" id="page-notifications">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-bullhorn"></i> إرسال إشعارات للعملاء</div>
+        <div class="card-subtitle">يصل الإشعار داخل التطبيق وكإشعار خارجي (Push) حتى لو التطبيق مغلق للعملاء الذين فعّلوا الإشعارات</div>
+
+        <label class="field-label">🎯 الفئة المستهدفة</label>
+        <div class="reg-type-bar" role="tablist" style="margin-bottom:12px">
+            <button type="button" class="reg-type-chip active" id="broadcastMode-all" onclick="switchBroadcastMode('all')"><i class="fas fa-globe"></i> جميع العملاء</button>
+            <button type="button" class="reg-type-chip" id="broadcastMode-area" onclick="switchBroadcastMode('area')"><i class="fas fa-map-marker-alt"></i> حسب المنطقة الجغرافية</button>
+            <button type="button" class="reg-type-chip" id="broadcastMode-single" onclick="switchBroadcastMode('single')"><i class="fas fa-user"></i> عميل محدد</button>
+        </div>
+
+        <div id="broadcastAreaWrap" style="display:none;margin-bottom:12px">
+            <label class="field-label">📍 اختر المنطقة</label>
+            <select id="broadcastAreaSelect" onchange="updateBroadcastAudienceSummary()"></select>
+        </div>
+
+        <div id="broadcastSingleWrap" style="display:none;margin-bottom:12px">
+            <label class="field-label">👤 اختر العميل</label>
+            <select id="broadcastCustomerSelect" onchange="updateBroadcastAudienceSummary()"></select>
+        </div>
+
+        <div id="broadcastAudienceSummary" style="background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.35);border-radius:12px;padding:10px 14px;font-size:12.5px;color:#22d3ee;margin-bottom:14px;line-height:1.8">
+            جاري حساب المستهدفين...
+        </div>
+
+        <label class="field-label">📢 عنوان الإشعار</label>
+        <input type="text" id="broadcastTitleInput" maxlength="120" placeholder="مثال: عرض خاص لفترة محدودة!">
+        <label class="field-label">📝 نص الرسالة</label>
+        <textarea id="broadcastBodyInput" rows="3" maxlength="600" placeholder="اكتب رسالتك للعملاء..."></textarea>
+        <label class="field-label">🎨 نوع الإشعار</label>
+        <select id="broadcastTypeSelect">
+            <option value="info">ℹ️ معلومات</option>
+            <option value="success">✅ نجاح / عرض</option>
+            <option value="warning">⚠️ تنبيه</option>
+            <option value="error">❌ عاجل</option>
+        </select>
+
+        <button type="button" class="btn btn-primary" id="broadcastSendBtn" style="width:100%;margin-top:15px;padding:14px;font-size:14px;background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="sendBroadcastNotification()">
+            <i class="fas fa-paper-plane"></i> إرسال الإشعار الآن
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-history"></i> آخر الإشعارات الجماعية</div>
+        <div id="broadcastHistoryContainer">
+            <div class="empty-state"><i class="fas fa-bell-slash"></i><p>لا توجد إشعارات جماعية بعد</p></div>
         </div>
     </div>
 </div>
@@ -780,10 +838,13 @@ body.light-theme .reg-type-chip{background:rgba(255,255,255,.85);color:#334155}
         <button class="center-modal-close" onclick="closeNotifModal()"><i class="fas fa-times"></i></button>
     </div>
     <div class="center-modal-body">
+        <div id="notifPushHint" style="background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);border-radius:10px;padding:8px 12px;font-size:11.5px;color:#22d3ee;margin-bottom:12px">
+            جاري فحص حالة إشعارات الخلفية...
+        </div>
         <label class="field-label">📢 عنوان الإشعار</label>
-        <input type="text" id="notifTitleInput" placeholder="مثال: عرض خاص!">
+        <input type="text" id="notifTitleInput" maxlength="120" placeholder="مثال: عرض خاص!">
         <label class="field-label">📝 نص الرسالة</label>
-        <textarea id="notifBodyInput" rows="3" placeholder="اكتب رسالتك للعميل..."></textarea>
+        <textarea id="notifBodyInput" rows="3" maxlength="600" placeholder="اكتب رسالتك للعميل..."></textarea>
         <label class="field-label">🎨 نوع الإشعار</label>
         <select id="notifTypeSelect">
             <option value="info">ℹ️ معلومات</option>
@@ -791,7 +852,7 @@ body.light-theme .reg-type-chip{background:rgba(255,255,255,.85);color:#334155}
             <option value="warning">⚠️ تحذير</option>
             <option value="error">❌ خطأ/تنبيه</option>
         </select>
-        <button class="btn btn-primary" style="width:100%;margin-top:15px" onclick="confirmSendNotification()"><i class="fas fa-paper-plane"></i> إرسال الإشعار</button>
+        <button class="btn btn-primary" id="notifSendBtn" style="width:100%;margin-top:15px" onclick="confirmSendNotification()"><i class="fas fa-paper-plane"></i> إرسال الإشعار</button>
     </div>
 </div>
 
@@ -879,6 +940,7 @@ const firebaseConfig = {
     appId: "1:768819804736:web:7c207601fbd88522e23da5"
 };
 const FCM_VAPID_KEY = "BMTIVpkxVjTc3xpTD8Catb46pKiWfTm8wSdJvwQ5GiOwYDWVpI4WBI7iNjOlrxp7ZUhTY6RuBhX14o79jUwtPbk";
+const PUSH_WORKER_URL = "https://teer-driver-push.zezozezo2000a.workers.dev";
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
@@ -922,6 +984,11 @@ let adminBannerTimer = null;
 let adminMessagingReady = false;
 let adminSwRegPromise = null;
 let adminPushTokensCount = 0;
+let primaryCustomerTokensCache = {};
+let broadcastHistoryCache = [];
+let currentBroadcastMode = 'all';
+let broadcastSending = false;
+let notifSending = false;
 let pointsTargetPhone = null;
 let editCustTargetPhone = null;
 let suspendTargetPhone = null;
@@ -2238,7 +2305,7 @@ function openCustomerDetails(phone){
 
             <div class="customer-actions-grid">
                 <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);padding:10px;font-size:12px" data-phone="${esc(phone)}" onclick="closeCustomerDetails();setTimeout(()=>openEditCustModal(this.dataset.phone),300)"><i class="fas fa-user-edit"></i> تعديل البيانات</button>
-                <button class="btn" style="background:linear-gradient(135deg,#06b6d4,#0891b2);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name)}" onclick="closeCustomerDetails();setTimeout(()=>openNotifModal(this.dataset.phone,this.dataset.name),300)"><i class="fas fa-bell"></i> إرسال إشعار</button>
+                <button class="btn" style="background:linear-gradient(135deg,#06b6d4,#0891b2);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name || phone)}" onclick="openNotifFromDetails(this)"><i class="fas fa-bell"></i> إرسال إشعار</button>
                 <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name)}" onclick="closeCustomerDetails();setTimeout(()=>openPointsModal(this.dataset.phone,this.dataset.name),300)"><i class="fas fa-coins"></i> تعديل النقاط</button>
                 <a href="https://wa.me/2${esc(phone)}" target="_blank" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);padding:10px;font-size:12px;text-decoration:none;color:#fff"><i class="fab fa-whatsapp"></i> واتساب</a>
                 ${cust.isSuspended
@@ -2383,12 +2450,54 @@ function confirmForceLogout(){
     .catch(()=> showToast('خطأ','error'));
 }
 
+function openNotifFromDetails(el){
+    const phone = el?.dataset?.phone || '';
+    const name = el?.dataset?.name || phone;
+    closeCustomerDetails();
+    openNotifModal(phone, name);
+}
+
+function loadPrimaryCustomerTokens(){
+    db.ref('customers').on('value', (snap)=>{
+        const map = {};
+        snap.forEach((c)=>{
+            const val = c.val();
+            const clean = String(c.key || '').replace(/\D/g, '');
+            if(clean && val && typeof val.fcmToken === 'string' && val.fcmToken.trim()){
+                map[clean] = { token: val.fcmToken.trim(), area: val.area || '' };
+            }
+        });
+        primaryCustomerTokensCache = map;
+        updateBroadcastAudienceSummary();
+        updateNotifPushHint();
+    }, ()=>{});
+}
+
+function updateNotifPushHint(){
+    const hint = $id('notifPushHint');
+    if(!hint || !notifTargetPhone) return;
+    const clean = String(notifTargetPhone).replace(/\D/g, '');
+    const hasPush = Boolean(primaryCustomerTokensCache[clean]?.token);
+    if(hasPush){
+        hint.style.background = 'rgba(16,185,129,.12)';
+        hint.style.borderColor = 'rgba(16,185,129,.35)';
+        hint.style.color = '#34d399';
+        hint.innerText = '✅ إشعارات الخلفية مفعّلة لهذا العميل — سيصل الإشعار حتى لو التطبيق مغلق';
+    } else {
+        hint.style.background = 'rgba(245,158,11,.12)';
+        hint.style.borderColor = 'rgba(245,158,11,.35)';
+        hint.style.color = '#fbbf24';
+        hint.innerText = '⚠️ العميل لم يفعّل إشعارات الخلفية بعد — سيصل الإشعار داخل التطبيق عند فتحه';
+    }
+}
+
 function openNotifModal(phone, name){
-    notifTargetPhone = phone;
-    $id('notifSub').innerText = `${name} - ${phone}`;
+    notifTargetPhone = String(phone || '').replace(/\D/g, '') || phone;
+    $id('notifSub').innerText = `${name || phone} - ${notifTargetPhone}`;
     $id('notifTitleInput').value = '';
     $id('notifBodyInput').value = '';
     $id('notifTypeSelect').value = 'info';
+    updateNotifPushHint();
     $id('notifOverlay').classList.add('show');
     $id('notifModal').classList.add('show');
 }
@@ -2397,15 +2506,307 @@ function closeNotifModal(){
     $id('notifModal').classList.remove('show');
     notifTargetPhone = null;
 }
-function confirmSendNotification(){
-    if(!notifTargetPhone) return;
-    const title = $id('notifTitleInput').value.trim();
-    const body = $id('notifBodyInput').value.trim();
-    const type = $id('notifTypeSelect').value;
+
+async function callCustomerCustomPushWorker(payload){
+    const res = await fetch(`${PUSH_WORKER_URL}/api/notify-customer-custom`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
+
+async function confirmSendNotification(){
+    if(!notifTargetPhone || notifSending) return;
+    const clean = String(notifTargetPhone).replace(/\D/g, '');
+    const title = ($id('notifTitleInput')?.value || '').trim();
+    const body = ($id('notifBodyInput')?.value || '').trim();
+    const type = $id('notifTypeSelect')?.value || 'info';
+    if(!clean){ showToast('رقم العميل غير صحيح','error'); return; }
     if(!title || !body){ showToast('اكتب العنوان والرسالة','error'); return; }
-    db.ref('user_notifications/'+notifTargetPhone).push({ title, body, type, sentAt: Date.now(), read: false })
-    .then(()=>{ showToast('✅ تم إرسال الإشعار','success'); closeNotifModal(); })
-    .catch(()=> showToast('خطأ في الإرسال','error'));
+
+    const btn = $id('notifSendBtn');
+    notifSending = true;
+    if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...'; }
+
+    try{
+        const notifRef = db.ref('user_notifications/' + clean).push();
+        const notificationId = notifRef.key;
+        await notifRef.set({ title, body, type, sentAt: Date.now(), read: false, source: 'admin' });
+        let pushResult = null;
+        try{
+            pushResult = await callCustomerCustomPushWorker({
+                targetType: 'single',
+                phone: clean,
+                notificationId
+            });
+        }catch{
+            pushResult = null;
+        }
+        if(pushResult?.status === 'sent'){
+            showToast('✅ تم إرسال الإشعار الفوري للعميل (سيصل حتى لو التطبيق مغلق)','success');
+        } else if(pushResult?.status === 'no_token' || pushResult?.status === 'invalid_token'){
+            showToast('✅ تم حفظ الإشعار داخل التطبيق (العميل لم يفعّل إشعارات الخلفية بعد)','info');
+        } else {
+            showToast('✅ تم حفظ الإشعار داخل التطبيق (تعذر إرسال إشعار الخلفية)','info');
+        }
+        closeNotifModal();
+    }catch{
+        showToast('❌ خطأ في إرسال الإشعار','error');
+    }finally{
+        notifSending = false;
+        if(btn){ btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الإشعار'; }
+    }
+}
+
+function openBroadcastPage(mode = 'all'){
+    switchPage('notifications');
+    switchBroadcastMode(mode);
+}
+
+function switchBroadcastMode(mode){
+    currentBroadcastMode = (mode === 'area' || mode === 'single') ? mode : 'all';
+    ['all','area','single'].forEach(m=>{
+        const el = $id('broadcastMode-' + m);
+        if(el) el.classList.toggle('active', m === currentBroadcastMode);
+    });
+    const areaWrap = $id('broadcastAreaWrap');
+    const singleWrap = $id('broadcastSingleWrap');
+    if(areaWrap) areaWrap.style.display = currentBroadcastMode === 'area' ? 'block' : 'none';
+    if(singleWrap) singleWrap.style.display = currentBroadcastMode === 'single' ? 'block' : 'none';
+    renderBroadcastSelectors();
+    updateBroadcastAudienceSummary();
+}
+
+function getTargetCustomerPhones(mode, selectedArea = '', selectedPhone = ''){
+    if(mode === 'single'){
+        const clean = String(selectedPhone || '').replace(/\D/g, '');
+        return clean && !blacklistCache[clean] ? [clean] : [];
+    }
+    const phones = [];
+    const seen = new Set();
+    Object.values(customersCache || {}).forEach(cust=>{
+        if(!cust) return;
+        const clean = String(cust.phone || '').replace(/\D/g, '');
+        if(!clean || seen.has(clean)) return;
+        if(blacklistCache[clean]) return;
+        if(mode === 'area'){
+            const custArea = String(cust.area || '').trim();
+            if(!selectedArea || custArea !== selectedArea) return;
+        }
+        seen.add(clean);
+        phones.push(clean);
+    });
+    return phones;
+}
+
+function renderBroadcastSelectors(){
+    const areaSel = $id('broadcastAreaSelect');
+    if(areaSel){
+        const prev = areaSel.value;
+        const areaCounts = {};
+        Object.values(customersCache || {}).forEach(c=>{
+            if(!c) return;
+            const clean = String(c.phone || '').replace(/\D/g, '');
+            if(!clean || blacklistCache[clean]) return;
+            const a = String(c.area || '').trim();
+            if(a) areaCounts[a] = (areaCounts[a] || 0) + 1;
+        });
+        const allAreas = [...new Set([...Object.values(areasCache || {}), ...Object.keys(areaCounts)])].filter(Boolean);
+        areaSel.innerHTML = allAreas.map(a=>`<option value="${esc(a)}">${esc(a)} (${areaCounts[a] || 0} عميل)</option>`).join('')
+            || '<option value="">لا توجد مناطق</option>';
+        if(prev && allAreas.includes(prev)) areaSel.value = prev;
+    }
+
+    const custSel = $id('broadcastCustomerSelect');
+    if(custSel){
+        const prev = custSel.value;
+        const list = Object.values(customersCache || {})
+            .filter(c=>c && !blacklistCache[String(c.phone || '').replace(/\D/g, '')])
+            .sort((a,b)=> String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        custSel.innerHTML = list.map(c=>{
+            const clean = String(c.phone || '').replace(/\D/g, '');
+            const hasPush = primaryCustomerTokensCache[clean]?.token ? ' 🔔' : '';
+            return `<option value="${esc(clean)}">${esc(c.name || clean)} — ${esc(clean)} (${esc(c.area || '-')})${hasPush}</option>`;
+        }).join('') || '<option value="">لا يوجد عملاء</option>';
+        if(prev && list.some(c=>String(c.phone || '').replace(/\D/g, '') === prev)) custSel.value = prev;
+    }
+}
+
+function updateBroadcastAudienceSummary(){
+    const box = $id('broadcastAudienceSummary');
+    if(!box) return;
+    const area = ($id('broadcastAreaSelect')?.value || '').trim();
+    const phone = ($id('broadcastCustomerSelect')?.value || '').trim();
+    const phones = getTargetCustomerPhones(currentBroadcastMode, area, phone);
+    const pushCount = phones.filter(p=>Boolean(primaryCustomerTokensCache[p]?.token)).length;
+    const label = currentBroadcastMode === 'all'
+        ? 'جميع العملاء'
+        : currentBroadcastMode === 'area'
+            ? `منطقة: ${esc(area || 'غير محددة')}`
+            : `عميل محدد: ${esc(phone || '-')}`;
+    box.innerHTML = `🎯 <b>${label}</b> — إجمالي المستلمين: <b style="color:#fff">${phones.length}</b> عميل • مفعّلين إشعارات الخلفية (Push): <b style="color:#34d399">${pushCount}</b>`;
+}
+
+function loadBroadcastHistory(){
+    db.ref('customer_broadcasts').limitToLast(20).on('value', (snap)=>{
+        const list = [];
+        snap.forEach((c)=>{
+            const val = c.val();
+            if(val) list.push({ id: c.key, ...val });
+        });
+        list.sort((a,b)=>(b.sentAt||0)-(a.sentAt||0));
+        broadcastHistoryCache = list;
+        renderBroadcastHistory();
+    }, ()=>{});
+}
+
+function renderBroadcastHistory(){
+    const c = $id('broadcastHistoryContainer');
+    if(!c) return;
+    if(!broadcastHistoryCache.length){
+        c.innerHTML = '<div class="empty-state"><i class="fas fa-bell-slash"></i><p>لا توجد إشعارات جماعية بعد</p></div>';
+        return;
+    }
+    c.innerHTML = broadcastHistoryCache.map(b=>{
+        const targetLabel = b.targetType === 'area' ? `📍 ${esc(b.area || '-')}` : '🌐 كل العملاء';
+        const date = b.sentAt ? new Date(b.sentAt).toLocaleString('ar-EG', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : '';
+        const pushStats = (b.pushSuccessCount !== undefined)
+            ? ` • Push: ${b.pushSuccessCount || 0}`
+            : '';
+        return `<div style="background:rgba(10,15,28,.5);border:1px solid var(--glass-border);border-radius:12px;padding:12px;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+                <div style="font-size:13.5px;font-weight:900;color:#fff">${esc(b.title || '-')}</div>
+                <span style="padding:3px 9px;border-radius:8px;font-size:10.5px;font-weight:800;background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35)">${targetLabel}</span>
+            </div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.6">${esc(b.body || '')}</div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-top:6px">🕐 ${esc(date)} • 👥 ${b.totalRecipients || 0} عميل${esc(pushStats)}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderBroadcastPage(){
+    renderBroadcastSelectors();
+    updateBroadcastAudienceSummary();
+    renderBroadcastHistory();
+}
+
+async function sendBroadcastNotification(){
+    if(broadcastSending) return;
+    const mode = currentBroadcastMode;
+    const title = ($id('broadcastTitleInput')?.value || '').trim();
+    const body = ($id('broadcastBodyInput')?.value || '').trim();
+    const type = $id('broadcastTypeSelect')?.value || 'info';
+    const area = ($id('broadcastAreaSelect')?.value || '').trim();
+    const selectedPhone = ($id('broadcastCustomerSelect')?.value || '').trim();
+
+    if(!title || !body){ showToast('اكتب عنوان الإشعار ونص الرسالة','error'); return; }
+    if(mode === 'area' && !area){ showToast('اختر المنطقة الجغرافية','error'); return; }
+    if(mode === 'single' && !selectedPhone){ showToast('اختر العميل','error'); return; }
+
+    const phones = getTargetCustomerPhones(mode, area, selectedPhone);
+    if(!phones.length){ showToast('لا يوجد عملاء مطابقين للاستهداف المحدد','error'); return; }
+
+    const btn = $id('broadcastSendBtn');
+    broadcastSending = true;
+    if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...'; }
+
+    try{
+        const now = Date.now();
+        if(mode === 'single'){
+            const clean = phones[0];
+            const notifRef = db.ref('user_notifications/' + clean).push();
+            await notifRef.set({ title, body, type, sentAt: now, read: false, source: 'admin' });
+            let pushRes = null;
+            try{
+                pushRes = await callCustomerCustomPushWorker({ targetType: 'single', phone: clean, notificationId: notifRef.key });
+            }catch{ pushRes = null; }
+            if(pushRes?.status === 'sent'){
+                showToast('✅ تم إرسال الإشعار الفوري للعميل بنجاح','success');
+            } else {
+                showToast('✅ تم حفظ الإشعار داخل التطبيق','info');
+            }
+            $id('broadcastTitleInput').value = '';
+            $id('broadcastBodyInput').value = '';
+            return;
+        }
+
+        const targetPhonesMap = {};
+        phones.forEach(p=>{ targetPhonesMap[p] = true; });
+        const broadcastRef = db.ref('customer_broadcasts').push();
+        const broadcastId = broadcastRef.key;
+        await broadcastRef.set({
+            targetType: mode,
+            area: mode === 'area' ? area : '',
+            title,
+            body,
+            type,
+            sentAt: now,
+            totalRecipients: phones.length,
+            targetPhones: targetPhonesMap
+        });
+
+        const CHUNK_SIZE = 200;
+        for(let i = 0; i < phones.length; i += CHUNK_SIZE){
+            const chunk = phones.slice(i, i + CHUNK_SIZE);
+            const updates = {};
+            chunk.forEach(p=>{
+                updates[`user_notifications/${p}/${broadcastId}`] = {
+                    title,
+                    body,
+                    type,
+                    sentAt: now,
+                    read: false,
+                    source: 'admin_broadcast',
+                    broadcastId
+                };
+            });
+            await db.ref().update(updates);
+        }
+
+        let offset = 0;
+        let pushSuccess = 0;
+        let pushFailure = 0;
+        let workerOk = true;
+        for(let attempt = 0; attempt < 25; attempt += 1){
+            try{
+                const payload = offset > 0
+                    ? { targetType: mode, broadcastId, offset }
+                    : { targetType: mode, broadcastId };
+                const res = await callCustomerCustomPushWorker(payload);
+                pushSuccess += Number(res?.successCount) || 0;
+                pushFailure += Number(res?.failureCount) || 0;
+                if(res?.partial === true && Number.isInteger(res.nextOffset) && res.nextOffset > offset){
+                    offset = res.nextOffset;
+                    continue;
+                }
+                break;
+            }catch{
+                workerOk = false;
+                break;
+            }
+        }
+
+        db.ref('customer_broadcasts/' + broadcastId).update({
+            pushSuccessCount: pushSuccess,
+            pushFailureCount: pushFailure
+        }).catch(()=>{});
+
+        $id('broadcastTitleInput').value = '';
+        $id('broadcastBodyInput').value = '';
+        if(workerOk){
+            showToast(`✅ تم الإرسال لـ ${phones.length} عميل (Push: ${pushSuccess} جهاز)`, 'success');
+        } else {
+            showToast(`✅ تم الحفظ داخل التطبيق لـ ${phones.length} عميل (تعذر إرسال بعض إشعارات الخلفية)`, 'info');
+        }
+    }catch(err){
+        console.error('sendBroadcastNotification failed:', err);
+        showToast('❌ حدث خطأ أثناء إرسال الإشعارات','error');
+    }finally{
+        broadcastSending = false;
+        if(btn){ btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الإشعار الآن'; }
+    }
 }
 
 function deleteCustomerFromDetails(el){
@@ -2573,6 +2974,7 @@ function startTimerRefreshLoop(){
 const pageTitles = {
     registrations: { icon:'fa-user-check', title:'طلبات التسجيل' },
     customers:     { icon:'fa-users', title:'العملاء المعتمدين' },
+    notifications: { icon:'fa-bullhorn', title:'إرسال إشعارات للعملاء' },
     blacklist:     { icon:'fa-user-slash', title:'قائمة الحظر' },
     stats:         { icon:'fa-chart-pie', title:'الإحصائيات' },
     areas:         { icon:'fa-map-marked-alt', title:'المناطق' },
@@ -2590,6 +2992,7 @@ function switchPage(page){
     if(window.innerWidth <= 900){ $id('sidebar').classList.remove('open'); $id('sidebarOverlay').classList.remove('show'); }
     if(page === 'registrations'){ renderRegistrationsList(); updateStats(); renderAreaFilter(); }
     if(page === 'customers'){ renderCustomersList(); }
+    if(page === 'notifications'){ renderBroadcastPage(); }
     if(page === 'blacklist'){ renderBlacklist(); }
     if(page === 'stats'){ renderStats(); }
     if(page === 'areas'){ renderAreasPage(); }
@@ -2723,6 +3126,8 @@ function initApp(){
     loadRegistrations();
     loadDriverRegistrations();
     loadCustomers();
+    loadPrimaryCustomerTokens();
+    loadBroadcastHistory();
     loadBlacklist();
     loadAutoApprovalSettings();
     loadSocialAdminSettings();
