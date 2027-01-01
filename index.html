@@ -1262,7 +1262,11 @@ function showConfirm(icon, title, msg, cb){
     confirmCb = cb;
     $id('confirmOverlay').classList.add('show');
     $id('confirmModal').classList.add('show');
-    $id('confirmYesBtn').onclick = ()=>{ closeConfirm(); if(confirmCb) confirmCb(); };
+    $id('confirmYesBtn').onclick = ()=>{
+        const fn = confirmCb;
+        closeConfirm();
+        if(typeof fn === 'function') fn();
+    };
 }
 function closeConfirm(){
     $id('confirmOverlay').classList.remove('show');
@@ -1933,8 +1937,24 @@ function deleteRegistration(id, kind='customer'){
     const isDriver = kind === 'driver';
     const reg = isDriver ? driverRegistrationsCache[id] : registrationsCache[id];
     if(!reg) return;
-    showConfirm('fa-trash','حذف الطلب',`متأكد من حذف طلب <b>${esc(reg.name)}</b> نهائياً؟`,()=>{
-        db.ref(getRegistrationRefPath(kind, id)).remove()
+    if(!isDriver){
+        if(reg.phone){
+            deleteCustomerCompletely(reg.phone, reg.name || reg.phone, id);
+            return;
+        }
+        showConfirm('fa-trash','حذف الطلب',`متأكد من حذف طلب <b>${esc(reg.name || 'بدون اسم')}</b> نهائياً؟`,()=>{
+            db.ref(getRegistrationRefPath('customer', id)).remove()
+            .then(()=> showToast('✅ تم الحذف','success'))
+            .catch(()=> showToast('خطأ في الحذف','error'));
+        });
+        return;
+    }
+    showConfirm('fa-trash','حذف الطلب',`متأكد من حذف طلب السائق <b>${esc(reg.name || 'بدون اسم')}</b> نهائياً؟`,()=>{
+        const tasks = [db.ref(getRegistrationRefPath('driver', id)).remove()];
+        if(reg.driverKey && reg.area){
+            tasks.push(db.ref(`providers/${reg.area}/${reg.driverKey}`).remove());
+        }
+        Promise.all(tasks)
         .then(()=> showToast('✅ تم الحذف','success'))
         .catch(()=> showToast('خطأ في الحذف','error'));
     });
@@ -1970,6 +1990,8 @@ function confirmBan(){
         if(banTargetKind !== 'driver'){
             db2.ref('approved_users/'+banTargetPhone).remove();
             db2.ref('customers/'+banTargetPhone).remove();
+            db.ref('approved_users/'+banTargetPhone).remove();
+            db.ref('customers/'+banTargetPhone).remove();
         }
         showToast('🚫 تم حظر الرقم','success');
         closeBanModal();
@@ -2224,7 +2246,7 @@ function openCustomerDetails(phone){
                     : `<button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name)}" onclick="closeCustomerDetails();setTimeout(()=>openSuspendModal(this.dataset.phone,this.dataset.name),300)"><i class="fas fa-pause-circle"></i> تعليق</button>`}
                 <button class="btn" style="background:linear-gradient(135deg,#ef4444,#dc2626);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name)}" onclick="closeCustomerDetails();setTimeout(()=>openForceLogoutModal(this.dataset.phone,this.dataset.name),300)"><i class="fas fa-sign-out-alt"></i> طرد</button>
                 <button class="btn" style="background:linear-gradient(135deg,#475569,#334155);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name)}" onclick="closeCustomerDetails();setTimeout(()=>openBanModal(this.dataset.phone,'',this.dataset.name),300)"><i class="fas fa-user-slash"></i> حظر</button>
-                <button class="btn" style="background:rgba(220,38,38,.3);border:1px solid rgba(220,38,38,.5);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name)}" onclick="closeCustomerDetails();setTimeout(()=>deleteCustomerCompletely(this.dataset.phone,this.dataset.name),300)"><i class="fas fa-trash-alt"></i> حذف نهائي</button>
+                <button class="btn" style="background:rgba(220,38,38,.3);border:1px solid rgba(220,38,38,.5);padding:10px;font-size:12px" data-phone="${esc(phone)}" data-name="${esc(cust.name || phone)}" onclick="deleteCustomerFromDetails(this)"><i class="fas fa-trash-alt"></i> حذف نهائي</button>
             </div>`;
         $id('customerDetailsBody').innerHTML = html;
     }).catch(()=>{
@@ -2386,23 +2408,75 @@ function confirmSendNotification(){
     .catch(()=> showToast('خطأ في الإرسال','error'));
 }
 
-function deleteCustomerCompletely(phone, name){
+function deleteCustomerFromDetails(el){
+    const phone = el?.dataset?.phone || '';
+    const name = el?.dataset?.name || phone;
+    closeCustomerDetails();
+    deleteCustomerCompletely(phone, name);
+}
+
+function deleteCustomerCompletely(phone, name, extraRegId = null){
+    const rawPhone = String(phone || '').trim();
+    const clean = rawPhone.replace(/\D/g, '');
+    if(!clean && !rawPhone) return;
+    const displayName = name || rawPhone || clean;
+    const keys = [...new Set([clean, rawPhone].filter(Boolean))];
     showConfirm('fa-trash-alt','حذف العميل نهائياً',
-    `⚠️ هيتم حذف <b>${esc(name)}</b> نهائياً من:<br>• العملاء<br>• المستخدمين المعتمدين<br>• النقاط<br>• التسجيلات<br>• الإشعارات<br>• سجل المكافآت<br><br>هل أنت متأكد؟`,()=>{
-        const clean = phone.replace(/\D/g,'');
-        const promises = [
-            db2.ref('customers/'+phone).remove(),
-            db2.ref('approved_users/'+phone).remove(),
-            db.ref('users_points/'+clean).remove(),
-            db.ref('user_notifications/'+phone).remove(),
-            db.ref('users_challenges/'+clean).remove(),
-            db.ref('rewards_history/'+clean).remove()
-        ];
-        db.ref('pending_registrations').orderByChild('phone').equalTo(phone).once('value').then(snap=>{
-            snap.forEach(c=>{ promises.push(db.ref('pending_registrations/'+c.key).remove()); });
-            return Promise.all(promises);
-        }).then(()=> showToast('🗑️ تم حذف العميل نهائياً','success'))
-          .catch(()=> showToast('❌ خطأ في الحذف','error'));
+    `⚠️ هيتم حذف <b>${esc(displayName)}</b> نهائياً من التطبيق وقاعدة البيانات:<br>• العملاء (الأساسية والثانوية)<br>• المستخدمين المعتمدين<br>• النقاط وكود الدعوة<br>• طلبات التسجيل<br>• الإشعارات وسجل المكافآت<br><br>هل أنت متأكد؟`,()=>{
+        const tasks = [];
+        keys.forEach(k=>{
+            tasks.push(
+                db2.ref('customers/'+k).remove(),
+                db2.ref('approved_users/'+k).remove(),
+                db.ref('customers/'+k).remove(),
+                db.ref('approved_users/'+k).remove(),
+                db.ref('user_notifications/'+k).remove()
+            );
+        });
+        if(clean){
+            tasks.push(
+                db.ref('users_points/'+clean).remove(),
+                db.ref('users_challenges/'+clean).remove(),
+                db.ref('rewards_history/'+clean).remove(),
+                db.ref('users_invites/'+clean).remove()
+            );
+            const inviteCleanup = db.ref('my_invite_codes/'+clean).once('value').then(snap=>{
+                const code = snap.val();
+                const ps = [db.ref('my_invite_codes/'+clean).remove()];
+                if(typeof code === 'string' && code.trim()){
+                    ps.push(db.ref('invite_codes/'+code.trim()).remove());
+                }
+                return Promise.all(ps);
+            }).catch(()=> db.ref('my_invite_codes/'+clean).remove());
+            tasks.push(inviteCleanup);
+        }
+
+        const regIdsToRemove = new Set();
+        if(extraRegId) regIdsToRemove.add(extraRegId);
+        Object.entries(registrationsCache || {}).forEach(([regId, reg])=>{
+            if(!reg) return;
+            const regClean = String(reg.phone || '').replace(/\D/g, '');
+            if((clean && regClean === clean) || (rawPhone && reg.phone === rawPhone)){
+                regIdsToRemove.add(regId);
+            }
+        });
+        const regLookupPromises = keys.map(k=>
+            db.ref('pending_registrations').orderByChild('phone').equalTo(k).once('value').then(snap=>{
+                snap.forEach(c=>{ regIdsToRemove.add(c.key); });
+            }).catch(()=>{})
+        );
+
+        Promise.all(regLookupPromises).then(()=>{
+            regIdsToRemove.forEach(regId=>{
+                tasks.push(db.ref('pending_registrations/'+regId).remove());
+            });
+            return Promise.all(tasks);
+        }).then(()=>{
+            showToast('🗑️ تم حذف العميل نهائياً من التطبيق وقاعدة البيانات','success');
+        }).catch(err=>{
+            console.error('deleteCustomerCompletely failed:', err);
+            showToast('❌ خطأ في الحذف','error');
+        });
     });
 }
 
